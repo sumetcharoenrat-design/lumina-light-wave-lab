@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMINA · Light Wave Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05070d;
+    --bg-1: #0a0e18;
+    --bg-2: #10151f;
+    --line: rgba(255,255,255,0.08);
+    --line-2: rgba(255,255,255,0.14);
+    --ink: #e8ecf2;
+    --ink-mid: #aab1bd;
+    --ink-low: #6b7280;
+    --amber: #f5a524;
+    --amber-soft: rgba(245,165,36,0.12);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56,189,248,0.12);
+    --magenta: #ef4f8a;
+    --green: #34d399;
+    --red: #f87171;
+    --violet: #a78bfa;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+    --thai: 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background:var(--bg); color:var(--ink); font-family:var(--thai); -webkit-font-smoothing:antialiased; }
+  body { overflow-x:hidden; line-height:1.55; }
+  ::selection { background:var(--amber); color:#000; }
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-track { background:#000; }
+  ::-webkit-scrollbar-thumb { background:#1f2530; border-radius:0; }
+  ::-webkit-scrollbar-thumb:hover { background:#2f3540; }
+
+  /* ===== STAR FIELD ===== */
+  .starfield { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+    background:
+      radial-gradient(ellipse 1400px 700px at 80% -10%, rgba(245,165,36,0.06), transparent 60%),
+      radial-gradient(ellipse 1000px 700px at -10% 30%, rgba(56,189,248,0.05), transparent 60%),
+      var(--bg);
+  }
+  .stars { position:absolute; inset:0; }
+  .star { position:absolute; background:#fff; border-radius:50%; opacity:0.6; }
+
+  /* drifting nebula clouds */
+  .nebula { position:absolute; border-radius:50%; filter:blur(80px); opacity:0.35;
+    mix-blend-mode:screen; pointer-events:none; }
+  .nebula.n1 { width:560px; height:560px; background:radial-gradient(circle, #f5a524 0%, transparent 65%);
+    top:-10%; left:60%; animation:drift1 38s ease-in-out infinite alternate; }
+  .nebula.n2 { width:680px; height:680px; background:radial-gradient(circle, #38bdf8 0%, transparent 65%);
+    top:30%; left:-15%; animation:drift2 46s ease-in-out infinite alternate; }
+  .nebula.n3 { width:480px; height:480px; background:radial-gradient(circle, #ef4f8a 0%, transparent 65%);
+    top:65%; left:50%; animation:drift3 52s ease-in-out infinite alternate; opacity:0.22; }
+
+  @keyframes drift1 { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(-180px,120px) scale(1.2);} }
+  @keyframes drift2 { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(220px,-80px) scale(1.15);} }
+  @keyframes drift3 { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(-140px,-180px) scale(1.25);} }
+
+  /* shooting stars */
+  .shooting-layer { position:absolute; inset:0; overflow:hidden; }
+  .shooting-star { position:absolute; width:120px; height:1px; background:linear-gradient(90deg, transparent, #fff, transparent);
+    opacity:0; transform-origin:left center; }
+  .shooting-star::after { content:""; position:absolute; right:0; top:-1px; width:3px; height:3px;
+    background:#fff; border-radius:50%; box-shadow:0 0 6px #fff; }
+  .shooting-star.s1 { top:18%; left:-10%; transform:rotate(15deg); animation:shoot 8s 2s linear infinite; }
+  .shooting-star.s2 { top:54%; left:-10%; transform:rotate(-8deg); animation:shoot 11s 5s linear infinite; }
+  .shooting-star.s3 { top:78%; left:-10%; transform:rotate(20deg); animation:shoot 14s 9s linear infinite; }
+
+  @keyframes shoot {
+    0%   { opacity:0; transform:translateX(0) rotate(15deg); }
+    8%   { opacity:1; }
+    18%  { opacity:0; transform:translateX(120vw) rotate(15deg); }
+    100% { opacity:0; transform:translateX(120vw) rotate(15deg); }
+  }
+  .shooting-star.s2 { animation-name:shoot2; }
+  .shooting-star.s3 { animation-name:shoot3; }
+  @keyframes shoot2 {
+    0%{opacity:0; transform:translateX(0) rotate(-8deg);}
+    10%{opacity:1;} 22%{opacity:0; transform:translateX(120vw) rotate(-8deg);}
+    100%{opacity:0; transform:translateX(120vw) rotate(-8deg);}
+  }
+  @keyframes shoot3 {
+    0%{opacity:0; transform:translateX(0) rotate(20deg);}
+    7%{opacity:1;} 19%{opacity:0; transform:translateX(120vw) rotate(20deg);}
+    100%{opacity:0; transform:translateX(120vw) rotate(20deg);}
+  }
+
+  /* parallax grid sweep */
+  .grid-sweep { position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(245,165,36,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,165,36,0.04) 1px, transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(ellipse 1200px 800px at 50% 40%, #000 0%, transparent 70%);
+    -webkit-mask-image:radial-gradient(ellipse 1200px 800px at 50% 40%, #000 0%, transparent 70%);
+    animation:gridDrift 60s linear infinite;
+  }
+  @keyframes gridDrift { 0%{background-position:0 0;} 100%{background-position:80px 80px;} }
+
+  /* horizon scanline */
+  .scanline { position:absolute; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, rgba(56,189,248,0.6), transparent);
+    box-shadow:0 0 8px rgba(56,189,248,0.5);
+    animation:scan 14s linear infinite; opacity:0.5; }
+  @keyframes scan {
+    0%   { top:0%; opacity:0; }
+    10%  { opacity:0.8; }
+    50%  { opacity:0.8; }
+    90%  { opacity:0; }
+    100% { top:100%; opacity:0; }
+  }
+
+  /* floating photons */
+  .photon { position:absolute; width:4px; height:4px; border-radius:50%;
+    background:#ffe066; box-shadow:0 0 8px #ffcc44, 0 0 16px rgba(255,204,68,0.4);
+    opacity:0; }
+  .photon.p1 { left:8%;  top:80%; animation:rise 22s -2s linear infinite; }
+  .photon.p2 { left:22%; top:90%; animation:rise 28s -8s linear infinite; background:#7dd3fc; box-shadow:0 0 8px #38bdf8, 0 0 16px rgba(56,189,248,0.4);}
+  .photon.p3 { left:38%; top:85%; animation:rise 26s -14s linear infinite; }
+  .photon.p4 { left:55%; top:95%; animation:rise 30s -4s linear infinite; background:#fbcfe8; box-shadow:0 0 8px #ef4f8a, 0 0 16px rgba(239,79,138,0.4);}
+  .photon.p5 { left:72%; top:88%; animation:rise 24s -18s linear infinite; }
+  .photon.p6 { left:88%; top:92%; animation:rise 32s -10s linear infinite; background:#7dd3fc; box-shadow:0 0 8px #38bdf8, 0 0 16px rgba(56,189,248,0.4);}
+  @keyframes rise {
+    0%   { transform:translateY(0) translateX(0); opacity:0; }
+    10%  { opacity:1; }
+    90%  { opacity:1; }
+    100% { transform:translateY(-110vh) translateX(40px); opacity:0; }
+  }
+
+  /* ===== TOP STATUS BAR ===== */
+  .statusbar { position:fixed; top:0; left:0; right:0; z-index:90;
+    height:32px; display:flex; align-items:center; gap:0;
+    background:rgba(5,7,13,0.85); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:10.5px; color:var(--ink-low);
+    text-transform:uppercase; letter-spacing:0.08em;
+  }
+  .status-item { padding:0 14px; height:100%; display:flex; align-items:center; gap:8px;
+    border-right:1px solid var(--line); white-space:nowrap; }
+  .status-item:last-child { border-right:none; }
+  .status-item.brand { color:var(--amber); font-weight:600; letter-spacing:0.18em; }
+  .status-item .dot { width:6px; height:6px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 8px var(--green); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .status-grow { flex:1; }
+  .status-clock { color:var(--ink-mid); }
+
+  /* ===== TOP NAV ===== */
+  .topnav { position:fixed; top:32px; left:0; right:0; z-index:80;
+    height:62px; background:rgba(10,14,24,0.92); backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 24px; gap:24px; }
+  .logo { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .logo-mark { width:34px; height:34px; position:relative; }
+  .logo-mark svg { width:100%; height:100%; }
+  .logo-text { font-family:var(--sans); font-weight:800; font-size:15px; letter-spacing:0.22em; }
+  .logo-sub { font-family:var(--mono); font-size:9.5px; color:var(--ink-low); letter-spacing:0.18em; text-transform:uppercase; margin-top:2px; }
+
+  .nav-divider { width:1px; height:32px; background:var(--line); }
+
+  .nav-list { display:flex; align-items:center; gap:2px; flex:1; overflow-x:auto;
+    scrollbar-width:none; }
+  .nav-list::-webkit-scrollbar { display:none; }
+  .nav-link { background:none; border:none; color:var(--ink-mid); font-family:var(--thai);
+    font-size:13px; font-weight:500; padding:8px 14px; cursor:pointer; position:relative;
+    white-space:nowrap; transition:color .15s; display:flex; align-items:center; gap:8px; }
+  .nav-link:hover { color:var(--ink); }
+  .nav-link.active { color:var(--amber); }
+  .nav-link.active::after { content:""; position:absolute; bottom:-21px; left:14px; right:14px;
+    height:2px; background:var(--amber); }
+  .nav-link .num { font-family:var(--mono); font-size:10px; color:var(--ink-low); }
+  .nav-link.active .num { color:var(--amber); }
+
+  .lang-toggle { background:transparent; border:1px solid var(--line-2); color:var(--ink);
+    font-family:var(--mono); font-size:11px; padding:6px 12px; cursor:pointer;
+    letter-spacing:0.1em; transition:all .15s; }
+  .lang-toggle:hover { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+  /* ===== LAYOUT ===== */
+  main { padding-top:94px; position:relative; z-index:2; }
+  .container { max-width:1280px; margin:0 auto; padding:0 32px; }
+  .section { display:none; padding:40px 0 80px; }
+  .section.active { display:block; animation:fadeIn .35s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  /* ===== EYEBROWS / KICKERS ===== */
+  .kicker { font-family:var(--mono); font-size:11px; color:var(--amber);
+    letter-spacing:0.22em; text-transform:uppercase; display:inline-flex; align-items:center; gap:10px; }
+  .kicker::before { content:""; width:24px; height:1px; background:var(--amber); }
+  .kicker.cyan { color:var(--cyan); }
+  .kicker.cyan::before { background:var(--cyan); }
+  .kicker.plain::before { display:none; }
+
+  .section-head { padding:36px 0 28px; border-bottom:1px solid var(--line); margin-bottom:28px; }
+  .section-head .crumbs { font-family:var(--mono); font-size:10.5px; color:var(--ink-low);
+    letter-spacing:0.18em; text-transform:uppercase; margin-bottom:18px; }
+  .section-head h1 { font-family:var(--sans); font-weight:300; font-size:48px;
+    line-height:1.1; letter-spacing:-0.02em; color:var(--ink); }
+  .section-head h1 strong { font-weight:700; color:var(--amber); }
+  .section-head .lead { color:var(--ink-mid); font-size:16px; max-width:680px; margin-top:14px; }
+
+  /* ===== HERO ===== */
+  .hero { min-height:calc(100vh - 94px); position:relative; padding:60px 0 80px;
+    display:flex; flex-direction:column; justify-content:center; }
+  .hero-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:64px; align-items:center; }
+  .hero-eyebrow { display:flex; gap:24px; font-family:var(--mono); font-size:11px;
+    color:var(--ink-low); letter-spacing:0.18em; text-transform:uppercase; margin-bottom:32px; }
+  .hero-eyebrow span:first-child { color:var(--amber); }
+  .hero h1 { font-family:var(--sans); font-weight:200; font-size:96px; line-height:0.95;
+    letter-spacing:-0.04em; color:var(--ink); }
+  .hero h1 .accent { font-weight:700;
+    background:linear-gradient(135deg,#f5a524 0%, #ef4f8a 50%, #38bdf8 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero .thai-title { font-family:var(--thai); font-weight:600; font-size:42px;
+    color:var(--ink); margin-top:8px; letter-spacing:-0.01em; }
+  .hero-desc { color:var(--ink-mid); font-size:16px; line-height:1.7; max-width:520px; margin-top:28px; }
+  .hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:40px;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .hero-stat { padding:18px 16px; border-right:1px solid var(--line); }
+  .hero-stat:last-child { border-right:none; }
+  .hero-stat .lbl { font-family:var(--mono); font-size:10px; color:var(--ink-low);
+    letter-spacing:0.16em; text-transform:uppercase; }
+  .hero-stat .val { font-family:var(--mono); font-size:22px; color:var(--ink); margin-top:6px; font-weight:500; }
+  .hero-stat .unit { font-family:var(--mono); font-size:11px; color:var(--ink-low); margin-left:4px; }
+
+  .hero-cta { display:flex; gap:14px; margin-top:36px; }
+  .btn { font-family:var(--sans); font-size:13px; font-weight:600; letter-spacing:0.04em;
+    padding:14px 24px; border:none; cursor:pointer; transition:all .15s;
+    display:inline-flex; align-items:center; gap:10px; }
+  .btn-primary { background:var(--amber); color:#000; }
+  .btn-primary:hover { background:#ffba47; transform:translateY(-1px); }
+  .btn-secondary { background:transparent; color:var(--ink); border:1px solid var(--line-2); }
+  .btn-secondary:hover { border-color:var(--ink); }
+  .btn .arrow { transition:transform .15s; }
+  .btn:hover .arrow { transform:translateX(3px); }
+
+  /* HERO ORBITAL DIAGRAM */
+  .orbital { position:relative; aspect-ratio:1/1; max-width:520px; margin:0 auto; }
+  .orbital svg { width:100%; height:100%; }
+  .orbital .center-data { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    text-align:center; pointer-events:none; }
+  .orbital .center-data .big { font-family:var(--mono); font-size:36px; color:var(--ink); font-weight:300; }
+  .orbital .center-data .lbl { font-family:var(--mono); font-size:9px; color:var(--ink-low);
+    letter-spacing:0.22em; text-transform:uppercase; margin-top:4px; }
+  .orbit-spin { animation:spin 60s linear infinite; transform-origin:center; }
+  .orbit-spin-r { animation:spin 90s linear infinite reverse; transform-origin:center; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ===== CHAPTER GRID ===== */
+  .chapter-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0;
+    border-top:1px solid var(--line); margin-top:64px; }
+  .chapter { padding:28px 24px 28px 0; border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line); cursor:pointer; transition:background .15s; position:relative; }
+  .chapter:nth-child(3n) { border-right:none; }
+  .chapter:hover { background:rgba(255,255,255,0.025); }
+  .chapter:hover .chapter-arrow { color:var(--amber); transform:translateX(4px); }
+  .chapter-num { font-family:var(--mono); font-size:11px; color:var(--ink-low);
+    letter-spacing:0.18em; padding-left:24px; margin-bottom:14px; }
+  .chapter h3 { font-family:var(--sans); font-weight:600; font-size:19px; color:var(--ink);
+    padding-left:24px; margin-bottom:6px; }
+  .chapter p { font-size:13px; color:var(--ink-mid); padding-left:24px; line-height:1.6; }
+  .chapter-arrow { position:absolute; right:18px; top:28px; color:var(--ink-low);
+    font-family:var(--mono); transition:all .2s; }
+
+  /* ===== CARDS / PANELS ===== */
+  .panel { background:linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+    border:1px solid var(--line); padding:28px; margin-bottom:20px; position:relative; }
+  .panel-corners::before, .panel-corners::after,
+  .panel-corners > .c-tl, .panel-corners > .c-bl { content:""; position:absolute; width:10px; height:10px;
+    border:1px solid var(--amber); }
+  .panel-corners::before { top:-1px; left:-1px; border-right:none; border-bottom:none; }
+  .panel-corners::after { bottom:-1px; right:-1px; border-left:none; border-top:none; }
+  .panel-corners > .c-tl { top:-1px; right:-1px; border-left:none; border-bottom:none; }
+  .panel-corners > .c-bl { bottom:-1px; left:-1px; border-right:none; border-top:none; }
+
+  .panel h2 { font-family:var(--sans); font-weight:600; font-size:24px; color:var(--ink);
+    margin-bottom:8px; letter-spacing:-0.01em; }
+  .panel h3 { font-family:var(--sans); font-weight:600; font-size:17px; color:var(--ink);
+    margin-bottom:10px; }
+  .panel p { color:var(--ink-mid); font-size:14.5px; line-height:1.75; }
+  .highlight { color:var(--amber); font-weight:600; }
+
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--line); }
+  .grid-4 > * { border-right:1px solid var(--line); padding:20px; }
+  .grid-4 > *:last-child { border-right:none; }
+
+  /* ===== STAT TILE ===== */
+  .stat-tile { background:rgba(255,255,255,0.02); border:1px solid var(--line);
+    padding:20px 22px; }
+  .stat-tile .lbl { font-family:var(--mono); font-size:10px; color:var(--ink-low);
+    letter-spacing:0.16em; text-transform:uppercase; margin-bottom:8px; }
+  .stat-tile .val { font-family:var(--mono); font-size:28px; color:var(--ink); font-weight:300;
+    line-height:1; }
+  .stat-tile .val .unit { font-size:13px; color:var(--ink-low); margin-left:6px; }
+  .stat-tile .desc { font-size:12.5px; color:var(--ink-mid); margin-top:8px; }
+  .stat-tile.amber .val { color:var(--amber); }
+  .stat-tile.cyan .val { color:var(--cyan); }
+  .stat-tile.green .val { color:var(--green); }
+  .stat-tile.magenta .val { color:var(--magenta); }
+
+  /* ===== FORMULA ===== */
+  .formula { font-family:var(--mono); font-size:22px; color:var(--amber);
+    background:rgba(245,165,36,0.04); border:1px solid rgba(245,165,36,0.25);
+    border-left:3px solid var(--amber);
+    padding:18px 22px; margin:16px 0; letter-spacing:0.02em; text-align:center; font-weight:500; }
+  .formula.lg { font-size:32px; padding:24px; }
+
+  /* ===== CANVAS WRAPPER ===== */
+  .canvas-wrap { background:#03060c; border:1px solid var(--line); position:relative;
+    padding:0; overflow:hidden; }
+  .canvas-wrap canvas { display:block; width:100%; }
+  .canvas-label { position:absolute; top:14px; left:14px; font-family:var(--mono);
+    font-size:10px; color:var(--ink-low); letter-spacing:0.18em; text-transform:uppercase; }
+  .canvas-label.right { left:auto; right:14px; }
+
+  /* ===== CONTROLS ===== */
+  .control-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px; padding:18px; background:rgba(255,255,255,0.02); border:1px solid var(--line);
+    border-top:none; }
+  .control { display:flex; flex-direction:column; gap:8px; }
+  .control label { font-family:var(--mono); font-size:10px; color:var(--ink-low);
+    letter-spacing:0.16em; text-transform:uppercase; display:flex; justify-content:space-between; }
+  .control label .v { color:var(--amber); font-size:11px; }
+  input[type=range] { -webkit-appearance:none; appearance:none; background:transparent; height:18px; cursor:pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height:2px; background:var(--line-2); }
+  input[type=range]::-moz-range-track { height:2px; background:var(--line-2); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px;
+    background:var(--amber); border-radius:0; margin-top:-6px; cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; background:var(--amber);
+    border-radius:0; border:none; cursor:pointer; }
+  select, input[type=number] { background:#0a0e18; color:var(--ink); border:1px solid var(--line-2);
+    font-family:var(--mono); font-size:13px; padding:8px 12px; border-radius:0; outline:none; }
+  select:focus, input[type=number]:focus { border-color:var(--amber); }
+
+  /* ===== TABS ===== */
+  .tabs { display:flex; gap:0; border-bottom:1px solid var(--line); margin-bottom:24px;
+    overflow-x:auto; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { background:none; border:none; color:var(--ink-low); font-family:var(--sans);
+    font-size:13px; font-weight:500; padding:14px 20px; cursor:pointer; position:relative;
+    white-space:nowrap; transition:color .15s; letter-spacing:0.01em; }
+  .tab:hover { color:var(--ink-mid); }
+  .tab.active { color:var(--amber); }
+  .tab.active::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--amber); }
+  .tab .num { font-family:var(--mono); font-size:10px; color:inherit; opacity:0.6; margin-right:8px; }
+
+  /* ===== EM SPECTRUM ===== */
+  .em-bar { display:grid; grid-template-columns:0.7fr 0.7fr 0.85fr 1.4fr 0.85fr 0.7fr 0.6fr;
+    gap:2px; height:80px; }
+  .em-seg { padding:14px 10px 10px; cursor:pointer; transition:transform .15s, filter .15s;
+    color:#fff; position:relative; }
+  .em-seg:hover { transform:translateY(-3px); filter:brightness(1.2); }
+  .em-seg .em-name { font-family:var(--thai); font-size:11.5px; font-weight:600; }
+  .em-seg .em-wl { font-family:var(--mono); font-size:9.5px; opacity:0.85; margin-top:3px; }
+  .em-info { background:rgba(255,255,255,0.03); border:1px solid var(--line); padding:18px;
+    margin-top:14px; min-height:90px; font-size:13.5px; line-height:1.7; }
+  .em-info .em-title { font-family:var(--sans); font-weight:600; font-size:16px; color:var(--amber);
+    margin-bottom:8px; }
+  .em-info .em-row { display:grid; grid-template-columns:120px 1fr; gap:12px; padding:3px 0;
+    color:var(--ink-mid); font-size:13px; }
+  .em-info .em-row .k { font-family:var(--mono); font-size:10px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--ink-low); }
+
+  /* ===== VISIBLE SPECTRUM ===== */
+  .vis-spec { height:60px; position:relative; cursor:crosshair;
+    background:linear-gradient(to right,#7b00ff 0%, #4400ff 12%, #0000ff 22%, #00aaff 36%, #00ff80 50%, #80ff00 62%, #ffff00 72%, #ff7700 84%, #ff0000 100%); }
+  .vis-spec .needle { position:absolute; top:-4px; bottom:-4px; width:2px; background:#fff;
+    box-shadow:0 0 8px #fff; pointer-events:none; transition:left .08s; }
+  .vis-detail { background:rgba(255,255,255,0.03); border:1px solid var(--line);
+    padding:18px 20px; display:grid; grid-template-columns:60px 1fr auto; gap:18px; align-items:center;
+    margin-top:14px; min-height:90px; }
+  .vis-detail .swatch { width:60px; height:60px; border:1px solid var(--line-2); }
+  .vis-detail .name { font-family:var(--sans); font-weight:600; font-size:18px; color:var(--ink); }
+  .vis-detail .meta { font-family:var(--mono); font-size:11px; color:var(--ink-mid); margin-top:4px;
+    letter-spacing:0.06em; }
+
+  /* ===== RAINBOW STRIP ===== */
+  .rainbow-strip { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; height:54px; margin-top:14px; }
+  .rainbow-strip > div { display:flex; align-items:center; justify-content:center;
+    font-family:var(--thai); font-size:13px; font-weight:600; cursor:pointer;
+    transition:flex .25s; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.6); }
+
+  /* ===== SPEED BARS ===== */
+  .speed-grid { display:flex; flex-direction:column; gap:14px; }
+  .speed-row { display:grid; grid-template-columns:140px 1fr 140px; gap:18px; align-items:center; }
+  .speed-row .label { font-family:var(--thai); font-size:14px; color:var(--ink); text-align:right; font-weight:500; }
+  .speed-bar-track { background:rgba(255,255,255,0.03); border:1px solid var(--line); height:24px; position:relative; }
+  .speed-bar-fill { height:100%; background:var(--amber); transition:width 1.5s cubic-bezier(.2,.8,.2,1); }
+  .speed-row .val { font-family:var(--mono); font-size:12px; color:var(--amber); }
+
+  /* ===== TIMELINE ===== */
+  .timeline { position:relative; padding-left:36px; }
+  .timeline::before { content:""; position:absolute; left:14px; top:8px; bottom:8px;
+    width:1px; background:var(--line-2); }
+  .timeline-step { position:relative; padding:14px 0 14px 16px; cursor:pointer;
+    border-bottom:1px solid var(--line); }
+  .timeline-step:last-child { border-bottom:none; }
+  .timeline-step::before { content:""; position:absolute; left:-29px; top:18px;
+    width:11px; height:11px; background:var(--bg); border:2px solid var(--amber); border-radius:50%; }
+  .timeline-step.cyan::before { border-color:var(--cyan); }
+  .timeline-step.green::before { border-color:var(--green); }
+  .timeline-step.magenta::before { border-color:var(--magenta); }
+  .timeline-step.violet::before { border-color:var(--violet); }
+  .timeline-step .ts-head { display:flex; align-items:baseline; gap:14px; }
+  .timeline-step .ts-num { font-family:var(--mono); font-size:11px; color:var(--ink-low); letter-spacing:0.14em; }
+  .timeline-step .ts-title { font-family:var(--sans); font-weight:600; font-size:15px; color:var(--ink); flex:1; }
+  .timeline-step .ts-time { font-family:var(--mono); font-size:11px; color:var(--amber); }
+  .timeline-step .ts-detail { color:var(--ink-mid); font-size:13.5px; line-height:1.7;
+    margin-top:8px; padding-left:0; max-height:0; overflow:hidden; transition:max-height .3s; }
+  .timeline-step.open .ts-detail { max-height:300px; margin-top:10px; }
+
+  /* ===== DAILY GRID ===== */
+  .daily-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0;
+    border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  .daily-card { padding:24px; border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+    cursor:pointer; transition:background .15s; }
+  .daily-card:hover { background:rgba(255,255,255,0.025); }
+  .daily-card .num { font-family:var(--mono); font-size:11px; color:var(--ink-low);
+    letter-spacing:0.18em; margin-bottom:14px; }
+  .daily-card h4 { font-family:var(--sans); font-weight:600; font-size:16px; color:var(--ink);
+    margin-bottom:8px; }
+  .daily-card p { font-size:13px; color:var(--ink-mid); line-height:1.65; }
+  .daily-card .tag { font-family:var(--mono); font-size:9.5px; color:var(--amber);
+    letter-spacing:0.14em; text-transform:uppercase; margin-top:12px; display:inline-block; }
+
+  /* ===== QUIZ ===== */
+  .quiz-wrap { max-width:760px; margin:0 auto; }
+  .quiz-prog-wrap { display:flex; align-items:center; gap:16px; margin-bottom:32px; }
+  .quiz-prog { flex:1; height:2px; background:var(--line-2); position:relative; }
+  .quiz-prog-fill { height:100%; background:var(--amber); transition:width .4s; }
+  .quiz-prog-num { font-family:var(--mono); font-size:11px; color:var(--ink-low);
+    letter-spacing:0.14em; text-transform:uppercase; }
+  .quiz-q { font-family:var(--sans); font-size:24px; font-weight:500; color:var(--ink);
+    line-height:1.4; margin-bottom:28px; letter-spacing:-0.01em; }
+  .quiz-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .quiz-opt { background:transparent; border:1px solid var(--line-2); color:var(--ink);
+    font-family:var(--thai); font-size:14.5px; padding:18px 20px; cursor:pointer; text-align:left;
+    transition:all .15s; display:flex; align-items:center; gap:14px; line-height:1.4; }
+  .quiz-opt .letter { font-family:var(--mono); font-size:11px; color:var(--ink-low);
+    letter-spacing:0.14em; min-width:18px; }
+  .quiz-opt:hover:not(.disabled) { border-color:var(--amber); color:var(--amber); }
+  .quiz-opt:hover:not(.disabled) .letter { color:var(--amber); }
+  .quiz-opt.correct { border-color:var(--green); color:var(--green); background:rgba(52,211,153,0.06); }
+  .quiz-opt.correct .letter { color:var(--green); }
+  .quiz-opt.wrong { border-color:var(--red); color:var(--red); background:rgba(248,113,113,0.06); }
+  .quiz-opt.wrong .letter { color:var(--red); }
+  .quiz-opt.disabled { cursor:default; pointer-events:none; }
+  .quiz-fb { margin-top:20px; padding:16px 20px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.02); font-size:13.5px; line-height:1.7; min-height:0; display:none; }
+  .quiz-fb.show { display:block; }
+  .quiz-fb.ok { border-left:3px solid var(--green); color:var(--ink); }
+  .quiz-fb.no { border-left:3px solid var(--red); color:var(--ink); }
+  .quiz-next-btn { margin-top:18px; }
+  .quiz-score { text-align:center; padding:48px 20px; }
+  .quiz-score .big { font-family:var(--mono); font-size:84px; color:var(--amber); font-weight:300; line-height:1; }
+  .quiz-score .big .div { color:var(--ink-low); }
+  .quiz-score .pct { font-family:var(--mono); font-size:18px; color:var(--ink-mid); margin-top:8px; }
+  .quiz-score .msg { font-size:18px; color:var(--ink); margin-top:18px; margin-bottom:32px; }
+
+  /* ===== SUNLIGHT JOURNEY ===== */
+  .journey-wrap { background:#000; border:1px solid var(--line); padding:0; }
+  .journey-canvas-wrap { position:relative; }
+  .journey-canvas-wrap canvas { display:block; width:100%; }
+  .journey-controls { padding:18px; border-top:1px solid var(--line); display:flex;
+    align-items:center; gap:18px; flex-wrap:wrap; }
+  .journey-progress { padding:0 18px 16px; }
+  .journey-prog-labels { display:flex; justify-content:space-between; font-family:var(--mono);
+    font-size:10px; color:var(--ink-low); letter-spacing:0.14em; text-transform:uppercase;
+    margin-bottom:6px; }
+  .journey-prog-track { height:3px; background:var(--line-2); position:relative; }
+  .journey-prog-fill { position:absolute; left:0; top:0; bottom:0;
+    background:linear-gradient(90deg, #f5a524, #ffe080, #fff); }
+  .journey-milestone { padding:14px 18px; border-top:1px solid var(--line);
+    background:rgba(56,189,248,0.03); font-size:13px; color:var(--cyan);
+    display:flex; align-items:center; gap:12px; min-height:44px; }
+  .journey-timer-box { font-family:var(--mono); text-align:right; }
+  .journey-timer-box .lbl { font-size:9.5px; color:var(--ink-low); letter-spacing:0.16em; text-transform:uppercase; }
+  .journey-timer-box .val { font-size:22px; color:var(--amber); font-weight:500; }
+
+  .icon-btn { background:transparent; border:1px solid var(--line-2); color:var(--ink);
+    font-family:var(--mono); font-size:11px; padding:9px 16px; cursor:pointer;
+    letter-spacing:0.1em; text-transform:uppercase; transition:all .15s; }
+  .icon-btn:hover { border-color:var(--amber); color:var(--amber); }
+  .icon-btn.primary { background:var(--amber); color:#000; border-color:var(--amber); }
+  .icon-btn.primary:hover { background:#ffba47; }
+
+  /* ===== PROP TAB SWATCHES (absorption) ===== */
+  .swatch-row { display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    border:1px solid var(--line); }
+  .swatch-cell { padding:24px 18px; text-align:center; border-right:1px solid var(--line); }
+  .swatch-cell:last-child { border-right:none; }
+  .swatch-cell .sw { width:54px; height:54px; margin:0 auto 12px; border:1px solid var(--line-2); }
+  .swatch-cell .sw-name { font-family:var(--sans); font-weight:600; font-size:13px; color:var(--ink); }
+  .swatch-cell .sw-pct { font-family:var(--mono); font-size:18px; color:var(--amber); margin-top:6px; }
+  .swatch-cell .sw-lbl { font-family:var(--mono); font-size:10px; color:var(--ink-low);
+    letter-spacing:0.12em; text-transform:uppercase; margin-top:2px; }
+
+  /* ===== TABLE ===== */
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  thead th { font-family:var(--mono); font-size:10.5px; color:var(--ink-low);
+    letter-spacing:0.16em; text-transform:uppercase; padding:14px 16px;
+    text-align:left; border-bottom:1px solid var(--line-2); }
+  tbody td { padding:14px 16px; border-bottom:1px solid var(--line); color:var(--ink-mid); }
+  tbody tr:hover { background:rgba(255,255,255,0.02); }
+  tbody td .dot-color { display:inline-block; width:10px; height:10px; margin-right:10px; vertical-align:middle; }
+  tbody td .name-th { color:var(--ink); font-weight:500; }
+  tbody td.mono { font-family:var(--mono); color:var(--amber); font-size:12.5px; }
+
+  /* ===== INTERFERENCE / DIFFRACTION RESULT ===== */
+  .interf-result { font-family:var(--sans); padding:14px 18px; border:1px solid var(--line);
+    border-left:3px solid var(--green); background:rgba(52,211,153,0.04); font-size:13.5px;
+    color:var(--ink); margin-top:14px; }
+  .interf-result.warn { border-left-color:var(--red); background:rgba(248,113,113,0.04); }
+  .interf-result.mid { border-left-color:var(--amber); background:rgba(245,165,36,0.04); }
+
+  /* ===== CALCULATOR ===== */
+  .calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .calc-input { display:flex; flex-direction:column; gap:8px; }
+  .calc-input label { font-family:var(--mono); font-size:10px; color:var(--ink-low);
+    letter-spacing:0.16em; text-transform:uppercase; }
+  .calc-input input { width:100%; font-size:18px; padding:14px 16px; }
+  .calc-result { margin-top:18px; padding:24px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.02); display:grid; grid-template-columns:80px 1fr; gap:24px;
+    align-items:center; }
+  .calc-result .swatch { width:80px; height:80px; border:1px solid var(--line-2); }
+  .calc-result .meta-name { font-family:var(--sans); font-size:22px; color:var(--ink); font-weight:500; }
+  .calc-result .meta-detail { font-family:var(--mono); font-size:12px; color:var(--ink-mid); margin-top:6px; }
+
+  /* ===== FOOTER ===== */
+  footer { border-top:1px solid var(--line); padding:32px 0; margin-top:60px;
+    color:var(--ink-low); font-family:var(--mono); font-size:11px; letter-spacing:0.12em;
+    text-transform:uppercase; }
+  .foot-grid { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:1024px) {
+    .hero-grid { grid-template-columns:1fr; gap:48px; }
+    .hero h1 { font-size:64px; }
+    .hero .thai-title { font-size:30px; }
+    .grid-3, .chapter-grid, .daily-grid { grid-template-columns:repeat(2,1fr); }
+    .grid-4 { grid-template-columns:repeat(2,1fr); }
+    .grid-4 > *:nth-child(2n) { border-right:none; }
+    .quiz-opts { grid-template-columns:1fr; }
+    .calc-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width:640px) {
+    .container { padding:0 18px; }
+    .hero h1 { font-size:44px; }
+    .hero .thai-title { font-size:24px; }
+    .section-head h1 { font-size:32px; }
+    .grid-2, .grid-3, .chapter-grid, .daily-grid { grid-template-columns:1fr; }
+    .grid-4 { grid-template-columns:1fr; }
+    .grid-4 > * { border-right:none; }
+    .em-bar { grid-template-columns:repeat(2,1fr); height:auto; }
+    .speed-row { grid-template-columns:1fr; gap:6px; }
+    .speed-row .label { text-align:left; }
+    .quiz-score .big { font-size:60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="starfield">
+  <div class="grid-sweep"></div>
+  <div class="nebula n1"></div>
+  <div class="nebula n2"></div>
+  <div class="nebula n3"></div>
+  <div class="stars" id="stars"></div>
+  <div class="photon p1"></div>
+  <div class="photon p2"></div>
+  <div class="photon p3"></div>
+  <div class="photon p4"></div>
+  <div class="photon p5"></div>
+  <div class="photon p6"></div>
+  <div class="shooting-layer">
+    <div class="shooting-star s1"></div>
+    <div class="shooting-star s2"></div>
+    <div class="shooting-star s3"></div>
+  </div>
+  <div class="scanline"></div>
+</div>
+
+<!-- ===== STATUS BAR ===== -->
+<div class="statusbar">
+  <div class="status-item brand">LUMINA · Light Wave Lab</div>
+  <div class="status-item"><span class="dot"></span>System Online</div>
+  <div class="status-item">CH 02 · OPTICAL PHYSICS</div>
+  <div class="status-grow"></div>
+  <div class="status-item">LAT 13.7563° N · LON 100.5018° E</div>
+  <div class="status-item status-clock" id="clock">--:--:-- UTC</div>
+</div>
+
+<!-- ===== TOP NAV ===== -->
+<nav class="topnav">
+  <div class="logo" onclick="showSection('home')">
+    <div class="logo-mark">
+      <svg viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#f5a524" stroke-width="1"/>
+        <circle cx="20" cy="20" r="6" fill="#f5a524"/>
+        <path d="M2 20 L38 20" stroke="#f5a524" stroke-width="1" stroke-dasharray="2 3"/>
+        <path d="M20 2 L20 38" stroke="rgba(245,165,36,0.3)" stroke-width="1"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">LUMINA</div>
+      <div class="logo-sub">LIGHT/WAVE LAB</div>
+    </div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-list" id="navList"></div>
+  <button class="lang-toggle" id="langToggleBtn" onclick="toggleLang()">EN</button>
+</nav>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section id="sec-home" class="section active">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span data-i18n="hero-mission">MISSION 02 / OPTICS</span>
+            <span data-i18n="hero-grade">GRADE 5 · INTERACTIVE</span>
+            <span>FY 2026.05</span>
+          </div>
+          <h1>
+            <span class="accent">Light</span><br>
+            <span style="font-weight:200;">Waves</span>
+          </h1>
+          <div class="thai-title" data-i18n="hero-thai">คลื่นแสง — ห้องทดลองเชิงโต้ตอบ</div>
+          <p class="hero-desc" data-i18n="hero-desc">
+            สำรวจฟิสิกส์ของแสงแบบลงมือทำ ตั้งแต่คลื่นแม่เหล็กไฟฟ้า สเปกตรัมที่ตามองเห็น การหักเห การสะท้อน
+            ไปจนถึงการเดินทาง 8 นาที 19 วินาทีของแสงจากดวงอาทิตย์มายังโลก
+          </p>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="lbl">SPEED · C</div>
+              <div class="val">299,792<span class="unit">km/s</span></div>
+            </div>
+            <div class="hero-stat">
+              <div class="lbl">VISIBLE λ</div>
+              <div class="val">380–780<span class="unit">nm</span></div>
+            </div>
+            <div class="hero-stat">
+              <div class="lbl">SUN → EARTH</div>
+              <div class="val">8:19<span class="unit">min</span></div>
+            </div>
+          </div>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="showSection('wave')" data-i18n="btn-start">
+              <span>Begin Mission</span> <span class="arrow">→</span>
+            </button>
+            <button class="btn btn-secondary" onclick="showSection('quiz')" data-i18n="btn-quiz">
+              <span>Knowledge Check</span> <span class="arrow">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ORBITAL DIAGRAM -->
+        <div class="orbital">
+          <svg viewBox="0 0 500 500">
+            <defs>
+              <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff5cc"/>
+                <stop offset="40%" stop-color="#ffcc44"/>
+                <stop offset="100%" stop-color="#ff6600"/>
+              </radialGradient>
+            </defs>
+            <!-- outer ring -->
+            <g class="orbit-spin">
+              <circle cx="250" cy="250" r="240" fill="none" stroke="rgba(245,165,36,0.15)" stroke-width="0.5" stroke-dasharray="2 6"/>
+              <circle cx="250" cy="490" r="3" fill="#f5a524"/>
+            </g>
+            <!-- middle ring -->
+            <g class="orbit-spin-r">
+              <circle cx="250" cy="250" r="180" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="0.5"/>
+              <circle cx="250" cy="70" r="2.5" fill="#38bdf8"/>
+              <circle cx="430" cy="250" r="2" fill="rgba(56,189,248,0.5)"/>
+            </g>
+            <!-- inner ring -->
+            <g class="orbit-spin">
+              <circle cx="250" cy="250" r="120" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+              <circle cx="370" cy="250" r="2" fill="#fff"/>
+            </g>
+            <!-- crosshair -->
+            <line x1="0" y1="250" x2="500" y2="250" stroke="rgba(255,255,255,0.04)"/>
+            <line x1="250" y1="0" x2="250" y2="500" stroke="rgba(255,255,255,0.04)"/>
+            <!-- ticks -->
+            <g stroke="rgba(255,255,255,0.2)" stroke-width="1">
+              <line x1="250" y1="6" x2="250" y2="14"/>
+              <line x1="250" y1="486" x2="250" y2="494"/>
+              <line x1="6" y1="250" x2="14" y2="250"/>
+              <line x1="486" y1="250" x2="494" y2="250"/>
+            </g>
+            <!-- corner brackets -->
+            <g stroke="#f5a524" stroke-width="1" fill="none">
+              <path d="M20 30 L20 20 L30 20"/>
+              <path d="M470 20 L480 20 L480 30"/>
+              <path d="M480 470 L480 480 L470 480"/>
+              <path d="M30 480 L20 480 L20 470"/>
+            </g>
+            <!-- sun -->
+            <circle cx="250" cy="250" r="60" fill="url(#sunG)"/>
+            <circle cx="250" cy="250" r="80" fill="none" stroke="rgba(245,165,36,0.2)" stroke-width="0.5"/>
+            <!-- light rays -->
+            <g stroke="rgba(245,165,36,0.4)" stroke-width="0.6">
+              <line x1="250" y1="250" x2="490" y2="250"/>
+              <line x1="250" y1="250" x2="430" y2="430"/>
+              <line x1="250" y1="250" x2="250" y2="490"/>
+              <line x1="250" y1="250" x2="70" y2="430"/>
+              <line x1="250" y1="250" x2="10" y2="250"/>
+              <line x1="250" y1="250" x2="70" y2="70"/>
+              <line x1="250" y1="250" x2="250" y2="10"/>
+              <line x1="250" y1="250" x2="430" y2="70"/>
+            </g>
+            <!-- annotations -->
+            <text x="20" y="14" font-family="JetBrains Mono" font-size="8" fill="#6b7280" letter-spacing="2">N 13.7563°</text>
+            <text x="394" y="14" font-family="JetBrains Mono" font-size="8" fill="#6b7280" letter-spacing="2">E 100.5018°</text>
+            <text x="20" y="496" font-family="JetBrains Mono" font-size="8" fill="#f5a524" letter-spacing="2">λ = 550 NM</text>
+            <text x="402" y="496" font-family="JetBrains Mono" font-size="8" fill="#38bdf8" letter-spacing="2">f = 5.45×10¹⁴ HZ</text>
+          </svg>
+          <div class="center-data">
+            <div class="big">299,792</div>
+            <div class="lbl">km/sec · vacuum</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER GRID -->
+      <div class="chapter-grid" id="chapterGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WAVE ============ -->
+<section id="sec-wave" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.01 / FUNDAMENTALS</div>
+      <h1 data-i18n="sec-h1-wave"><strong>คลื่นแสง</strong> — Electromagnetic Wave</h1>
+      <p class="lead" data-i18n="sec-lead-wave">แสงคือคลื่นแม่เหล็กไฟฟ้าที่เดินทางในสุญญากาศได้โดยไม่ต้องอาศัยตัวกลาง ประกอบด้วยสนามไฟฟ้าและสนามแม่เหล็กที่สั่นตั้งฉากกัน</p>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1.2fr 1fr;">
+      <div>
+        <div class="kicker">DEFINITION / 1.1</div>
+        <h2 style="font-family:var(--sans);font-weight:300;font-size:30px;margin:14px 0 18px;letter-spacing:-0.01em;" data-i18n="wave-h2">แสงคือคลื่นแม่เหล็กไฟฟ้า</h2>
+        <p style="color:var(--ink-mid);font-size:15px;line-height:1.8;" data-i18n="wave-p1">แสงเป็น<span class="highlight" style="color:var(--amber);font-weight:600;"> คลื่นแม่เหล็กไฟฟ้า (Electromagnetic Wave)</span> ที่สามารถเดินทางได้ในสุญญากาศ ไม่ต้องอาศัยตัวกลาง ประกอบด้วยสนามไฟฟ้าและสนามแม่เหล็กที่สั่นตั้งฉากกัน</p>
+        <p style="color:var(--ink-mid);font-size:15px;line-height:1.8;margin-top:14px;" data-i18n="wave-p2">แสงที่ตามองเห็นได้ (Visible Light) มีความยาวคลื่น <span class="highlight" style="color:var(--amber);font-weight:600;">380–780 นาโนเมตร</span> เป็นเพียงส่วนเล็กๆ ของสเปกตรัมคลื่นแม่เหล็กไฟฟ้าทั้งหมด</p>
+      </div>
+      <div class="grid-2" style="gap:0;border:1px solid var(--line);">
+        <div class="stat-tile amber" style="border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);">
+          <div class="lbl">↑ CREST</div>
+          <div class="val">สันคลื่น</div>
+          <div class="desc">จุดสูงสุดของคลื่น</div>
+        </div>
+        <div class="stat-tile cyan" style="border:none;border-bottom:1px solid var(--line);">
+          <div class="lbl">↓ TROUGH</div>
+          <div class="val">ท้องคลื่น</div>
+          <div class="desc">จุดต่ำสุดของคลื่น</div>
+        </div>
+        <div class="stat-tile" style="border:none;border-right:1px solid var(--line);">
+          <div class="lbl">λ · WAVELENGTH</div>
+          <div class="val">ความยาว</div>
+          <div class="desc">ระยะสันถึงสันคลื่น</div>
+        </div>
+        <div class="stat-tile" style="border:none;">
+          <div class="lbl">A · AMPLITUDE</div>
+          <div class="val">แอมพลิจูด</div>
+          <div class="desc">ความสูงจากแกนกลาง</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:12px;">
+        <div>
+          <div class="kicker">SIMULATION / 1.2</div>
+          <h2 style="font-family:var(--sans);font-weight:300;font-size:26px;margin-top:10px;" data-i18n="wave-sim-h">คลื่นจำลอง — ปรับค่าได้แบบ realtime</h2>
+        </div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--ink-low);letter-spacing:0.14em;">REC · LIVE</div>
+      </div>
+      <div class="canvas-wrap">
+        <div class="canvas-label">WAVE/01 · MONOCHROMATIC</div>
+        <div class="canvas-label right" id="waveCanvasLabel">f = 3.0 Hz · A = 50</div>
+        <canvas id="waveCanvas" height="220"></canvas>
+      </div>
+      <div class="control-row">
+        <div class="control">
+          <label>FREQUENCY (f) <span class="v" id="freqVal">3 Hz</span></label>
+          <input type="range" id="freqSlider" min="1" max="10" value="3" step="0.1" oninput="updateWave()">
+        </div>
+        <div class="control">
+          <label>AMPLITUDE (A) <span class="v" id="ampVal">50</span></label>
+          <input type="range" id="ampSlider" min="10" max="80" value="50" oninput="updateWave()">
+        </div>
+        <div class="control">
+          <label>WAVELENGTH (λ) <span class="v" id="colorLabel">CYAN · 500nm</span></label>
+          <select id="colorSelect" onchange="updateWave()">
+            <option value="#ef4444">RED · 700 nm</option>
+            <option value="#f97316">ORANGE · 620 nm</option>
+            <option value="#facc15">YELLOW · 580 nm</option>
+            <option value="#22c55e">GREEN · 530 nm</option>
+            <option value="#38bdf8" selected>CYAN · 500 nm</option>
+            <option value="#3b82f6">BLUE · 470 nm</option>
+            <option value="#a78bfa">VIOLET · 400 nm</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROPERTIES ============ -->
+<section id="sec-props" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.02 / OPTICAL BEHAVIOR</div>
+      <h1 data-i18n="sec-h1-props"><strong>คุณสมบัติ</strong> ของแสง</h1>
+      <p class="lead" data-i18n="sec-lead-props">แสงโต้ตอบกับสสารด้วย 5 พฤติกรรมหลัก: สะท้อน หักเห ดูดกลืน ส่องผ่าน และเลี้ยวเบน</p>
+    </div>
+
+    <div class="tabs" id="propTabs">
+      <button class="tab active" onclick="showPropTab('reflect',event)"><span class="num">2.1</span><span data-i18n="tab-reflect">การสะท้อน</span></button>
+      <button class="tab" onclick="showPropTab('refract',event)"><span class="num">2.2</span><span data-i18n="tab-refract">การหักเห</span></button>
+      <button class="tab" onclick="showPropTab('absorb',event)"><span class="num">2.3</span><span data-i18n="tab-absorb">การดูดกลืน</span></button>
+      <button class="tab" onclick="showPropTab('transmit',event)"><span class="num">2.4</span><span data-i18n="tab-transmit">การส่องผ่าน</span></button>
+      <button class="tab" onclick="showPropTab('diffract',event)"><span class="num">2.5</span><span data-i18n="tab-diffract">การเลี้ยวเบน</span></button>
+    </div>
+
+    <div id="prop-reflect" class="prop-tab">
+      <div class="grid-2" style="grid-template-columns:1.2fr 1fr;">
+        <div>
+          <h2 data-i18n="prop-reflect-h2">การสะท้อน · Reflection</h2>
+          <p style="margin-top:14px;">เมื่อแสงกระทบพื้นผิว แสงจะสะท้อนกลับ โดย<span class="highlight">มุมตกกระทบเท่ากับมุมสะท้อน</span>เสมอ — เรียกว่า กฎการสะท้อนแสง</p>
+          <div class="formula">θᵢ = θᵣ</div>
+          <p style="margin-top:14px;color:var(--ink-mid);font-size:13.5px;">ตัวอย่าง: กระจก, ผิวน้ำนิ่ง, โลหะขัดมัน</p>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">REFL/DEMO</div>
+          <canvas id="reflectDemoCanvas" width="500" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div id="prop-refract" class="prop-tab" style="display:none;">
+      <div class="grid-2" style="grid-template-columns:1.2fr 1fr;">
+        <div>
+          <h2 data-i18n="prop-refract-h2">การหักเห · Refraction</h2>
+          <p style="margin-top:14px;">เมื่อแสงผ่านจากตัวกลางหนึ่งไปอีกตัวกลาง ความเร็วเปลี่ยนทำให้ <span class="highlight">แสงเปลี่ยนทิศทาง</span></p>
+          <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+          <p style="margin-top:14px;color:var(--ink-mid);font-size:13.5px;">ตัวอย่าง: ดินสอดูโค้งในน้ำ, เลนส์แว่นตา, ภาพลวงตาบนถนนร้อน</p>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">REFR/DEMO</div>
+          <canvas id="refractDemoCanvas" width="500" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div id="prop-absorb" class="prop-tab" style="display:none;">
+      <h2 data-i18n="prop-absorb-h2">การดูดกลืน · Absorption</h2>
+      <p style="margin:14px 0 24px;color:var(--ink-mid);max-width:680px;">วัตถุดูดกลืนพลังงานแสงและเปลี่ยนเป็นความร้อน วัตถุสีดำดูดกลืนแสงได้มากที่สุด สีขาวสะท้อนมากที่สุด</p>
+      <div class="swatch-row">
+        <div class="swatch-cell"><div class="sw" style="background:#0a0a0a;"></div><div class="sw-name">ดำ · BLACK</div><div class="sw-pct">97%</div><div class="sw-lbl">ABSORBED</div></div>
+        <div class="swatch-cell"><div class="sw" style="background:#1d4ed8;"></div><div class="sw-name">น้ำเงิน · BLUE</div><div class="sw-pct">70%</div><div class="sw-lbl">ABSORBED</div></div>
+        <div class="swatch-cell"><div class="sw" style="background:#dc2626;"></div><div class="sw-name">แดง · RED</div><div class="sw-pct">60%</div><div class="sw-lbl">ABSORBED</div></div>
+        <div class="swatch-cell"><div class="sw" style="background:#f5f5f5;"></div><div class="sw-name">ขาว · WHITE</div><div class="sw-pct">5%</div><div class="sw-lbl">ABSORBED</div></div>
+      </div>
+      <p style="margin-top:24px;">นี่คือเหตุผลที่ <span class="highlight">เสื้อสีขาวสวมในฤดูร้อนแล้วเย็นสบายกว่าเสื้อดำ</span></p>
+    </div>
+
+    <div id="prop-transmit" class="prop-tab" style="display:none;">
+      <h2 data-i18n="prop-transmit-h2">การส่องผ่าน · Transmission</h2>
+      <p style="margin:14px 0 24px;color:var(--ink-mid);max-width:680px;">แสงส่องผ่านวัตถุได้แตกต่างกัน 3 ระดับ</p>
+      <div class="grid-3" style="border:1px solid var(--line);gap:0;">
+        <div style="padding:28px;border-right:1px solid var(--line);">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:0.14em;">▣ TRANSPARENT</div>
+          <h3 style="margin-top:14px;">โปร่งใส</h3>
+          <p style="font-size:13.5px;color:var(--ink-mid);margin-top:6px;">แสงผ่านได้หมด เห็นภาพชัด<br>เช่น กระจกใส, น้ำ</p>
+        </div>
+        <div style="padding:28px;border-right:1px solid var(--line);">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:0.14em;">▤ TRANSLUCENT</div>
+          <h3 style="margin-top:14px;">โปร่งแสง</h3>
+          <p style="font-size:13.5px;color:var(--ink-mid);margin-top:6px;">แสงผ่านได้บางส่วน<br>เช่น กระจกฝ้า, กระดาษไข</p>
+        </div>
+        <div style="padding:28px;">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--magenta);letter-spacing:0.14em;">▦ OPAQUE</div>
+          <h3 style="margin-top:14px;">ทึบแสง</h3>
+          <p style="font-size:13.5px;color:var(--ink-mid);margin-top:6px;">แสงผ่านไม่ได้ เกิดเงา<br>เช่น ไม้, โลหะ, กระดาษ</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="prop-diffract" class="prop-tab" style="display:none;">
+      <h2>การเลี้ยวเบน & การแทรกสอด</h2>
+      <p style="margin:14px 0;color:var(--ink-mid);"><span class="highlight">การเลี้ยวเบน (Diffraction)</span> — แสงโค้งงอรอบขอบหรือช่องเปิดเมื่อช่องมีขนาดใกล้เคียง λ</p>
+      <p style="color:var(--ink-mid);"><span class="highlight">การแทรกสอด (Interference)</span> — คลื่นแสงสองชุดมาพบกัน อาจเสริม (สว่าง) หรือหักล้าง (มืด)</p>
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="stat-tile cyan"><div class="lbl">SOAP FILM</div><div class="val" style="font-size:18px;">ฟิล์มสบู่</div><div class="desc">สีรุ้งจากการแทรกสอด</div></div>
+        <div class="stat-tile amber"><div class="lbl">CD/DVD</div><div class="val" style="font-size:18px;">แผ่นดิสก์</div><div class="desc">สีรุ้งจากการเลี้ยวเบน</div></div>
+        <div class="stat-tile magenta"><div class="lbl">BUTTERFLY</div><div class="val" style="font-size:18px;">ปีกผีเสื้อ</div><div class="desc">สีจากโครงสร้างนาโน</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPEED ============ -->
+<section id="sec-speed" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.03 / KINEMATICS</div>
+      <h1 data-i18n="sec-h1-speed"><strong>ความเร็ว</strong> ของแสง</h1>
+      <p class="lead" data-i18n="sec-lead-speed">ขีดจำกัดสูงสุดของจักรวาล — ไม่มีสิ่งใดเดินทางได้เร็วกว่าแสง</p>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1.5fr 1fr;">
+      <div>
+        <div class="kicker">SPEED OF LIGHT IN VACUUM</div>
+        <div class="formula lg" style="text-align:left;font-size:36px;margin-top:16px;">
+          c = 299,792,458<span style="font-size:16px;color:var(--ink-low);"> m/s</span>
+        </div>
+        <div class="formula" style="text-align:left;font-size:18px;">≈ 3 × 10⁸ m/s · ≈ 300,000 km/s</div>
+        <p style="margin-top:18px;">ความเร็วแสงคือ<span class="highlight">ขีดจำกัดสูงสุด</span>ของจักรวาล ตามทฤษฎีสัมพัทธภาพของไอน์สไตน์ ไม่มีอนุภาคที่มีมวลเดินทางได้เร็วเท่าแสง</p>
+      </div>
+      <div class="grid-2" style="gap:0;border:1px solid var(--line);">
+        <div class="stat-tile amber" style="border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);">
+          <div class="lbl">EARTH ORBITS</div>
+          <div class="val">7.5<span class="unit">× / sec</span></div>
+        </div>
+        <div class="stat-tile cyan" style="border:none;border-bottom:1px solid var(--line);">
+          <div class="lbl">MOON DELAY</div>
+          <div class="val">1.3<span class="unit">sec</span></div>
+        </div>
+        <div class="stat-tile" style="border:none;border-right:1px solid var(--line);">
+          <div class="lbl">SUN DELAY</div>
+          <div class="val">8.3<span class="unit">min</span></div>
+        </div>
+        <div class="stat-tile magenta" style="border:none;">
+          <div class="lbl">α-CENTAURI</div>
+          <div class="val">4.2<span class="unit">years</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;">
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:18px;">
+        <div>
+          <div class="kicker">COMPARATIVE VELOCITY</div>
+          <h2 style="font-family:var(--sans);font-weight:300;font-size:26px;margin-top:10px;" data-i18n="speed-comp-h">เปรียบเทียบความเร็ว — log scale</h2>
+        </div>
+        <button class="icon-btn primary" onclick="animateSpeedBars()" data-i18n="speed-btn">▶ Animate</button>
+      </div>
+      <div class="panel" style="padding:24px;">
+        <div class="speed-grid">
+          <div class="speed-row"><div class="label">แสง · Light</div><div class="speed-bar-track"><div class="speed-bar-fill" id="sb-light" style="width:0%;background:var(--amber);"></div></div><div class="val">299,792,458 m/s</div></div>
+          <div class="speed-row"><div class="label">เสียง · Sound</div><div class="speed-bar-track"><div class="speed-bar-fill" id="sb-sound" style="width:0%;background:var(--cyan);"></div></div><div class="val">343 m/s</div></div>
+          <div class="speed-row"><div class="label">เครื่องบินเจ็ต · Jet</div><div class="speed-bar-track"><div class="speed-bar-fill" id="sb-plane" style="width:0%;background:var(--green);"></div></div><div class="val">~250 m/s</div></div>
+          <div class="speed-row"><div class="label">รถยนต์ · Car</div><div class="speed-bar-track"><div class="speed-bar-fill" id="sb-car" style="width:0%;background:var(--magenta);"></div></div><div class="val">~30 m/s</div></div>
+          <div class="speed-row"><div class="label">คนวิ่ง · Human</div><div class="speed-bar-track"><div class="speed-bar-fill" id="sb-human" style="width:0%;background:var(--violet);"></div></div><div class="val">~10 m/s</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;">
+      <div class="kicker">REFRACTIVE INDEX · v = c/n</div>
+      <h2 style="font-family:var(--sans);font-weight:300;font-size:26px;margin:10px 0 20px;">ความเร็วในตัวกลางต่างๆ</h2>
+      <div class="grid-4">
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">VACUUM</div><div style="font-family:var(--mono);font-size:32px;color:var(--ink);font-weight:300;margin-top:8px;">1.00</div><div style="font-family:var(--mono);font-size:11px;color:var(--ink-mid);margin-top:6px;">300,000 km/s</div></div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">WATER</div><div style="font-family:var(--mono);font-size:32px;color:var(--cyan);font-weight:300;margin-top:8px;">1.33</div><div style="font-family:var(--mono);font-size:11px;color:var(--ink-mid);margin-top:6px;">~225,000 km/s</div></div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">GLASS</div><div style="font-family:var(--mono);font-size:32px;color:var(--amber);font-weight:300;margin-top:8px;">1.50</div><div style="font-family:var(--mono);font-size:11px;color:var(--ink-mid);margin-top:6px;">~200,000 km/s</div></div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">DIAMOND</div><div style="font-family:var(--mono);font-size:32px;color:var(--magenta);font-weight:300;margin-top:8px;">2.42</div><div style="font-family:var(--mono);font-size:11px;color:var(--ink-mid);margin-top:6px;">~124,000 km/s</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPECTRUM ============ -->
+<section id="sec-spectrum" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.04 / ELECTROMAGNETIC SPECTRUM</div>
+      <h1 data-i18n="sec-h1-spectrum"><strong>สเปกตรัม</strong> ของแสง</h1>
+      <p class="lead" data-i18n="sec-lead-spectrum">แสงที่ตามองเห็นเป็นเพียงส่วนเล็กของสเปกตรัมแม่เหล็กไฟฟ้าทั้งหมด</p>
+    </div>
+
+    <div class="kicker">EM SPECTRUM · 4.1</div>
+    <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">คลิกแต่ละช่วงเพื่อดูข้อมูลรายละเอียด</h2>
+    <div class="em-bar" id="emBar">
+      <div class="em-seg" style="background:#3b1373;" onclick="showEM('radio')"><div class="em-name">วิทยุ</div><div class="em-wl">&gt;1m</div></div>
+      <div class="em-seg" style="background:#7e22ce;" onclick="showEM('micro')"><div class="em-name">ไมโครเวฟ</div><div class="em-wl">1mm–1m</div></div>
+      <div class="em-seg" style="background:#dc2626;" onclick="showEM('ir')"><div class="em-name">อินฟราเรด</div><div class="em-wl">700nm–1mm</div></div>
+      <div class="em-seg" style="background:linear-gradient(90deg,#dc2626,#f97316,#facc15,#22c55e,#0ea5e9,#6366f1,#a855f7);font-weight:700;color:#fff;" onclick="showEM('visible')"><div class="em-name">แสงที่มองเห็น</div><div class="em-wl">380–780nm</div></div>
+      <div class="em-seg" style="background:#1e40af;" onclick="showEM('uv')"><div class="em-name">อัลตราไวโอเลต</div><div class="em-wl">10–380nm</div></div>
+      <div class="em-seg" style="background:#1e3a8a;" onclick="showEM('xray')"><div class="em-name">รังสีเอกซ์</div><div class="em-wl">0.01–10nm</div></div>
+      <div class="em-seg" style="background:#0c1e5e;" onclick="showEM('gamma')"><div class="em-name">รังสีแกมมา</div><div class="em-wl">&lt;0.01nm</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;margin-top:8px;">
+      <span>← LONGER λ · LOWER f</span><span>SHORTER λ · HIGHER f →</span>
+    </div>
+    <div class="em-info" id="emInfo">
+      <div style="color:var(--ink-low);font-family:var(--mono);font-size:11px;letter-spacing:0.14em;">// SELECT BAND ABOVE TO INSPECT</div>
+    </div>
+
+    <div style="margin-top:48px;">
+      <div class="kicker">VISIBLE SPECTRUM · 4.2</div>
+      <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">แสงที่ตามองเห็น · 380–780 nm</h2>
+      <p style="color:var(--ink-mid);margin-bottom:20px;">แสงสีขาวจากดวงอาทิตย์ประกอบด้วยสีทั้งหมด เมื่อผ่านปริซึมจะแยกเป็น 7 สี — คลิกหรือเลื่อนเพื่อดูค่าความยาวคลื่นที่จุดต่างๆ</p>
+      <div class="vis-spec" id="visSpec"><div class="needle" id="specNeedle" style="left:50%;"></div></div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-low);margin-top:8px;letter-spacing:0.1em;">
+        <span>380 nm · VIOLET</span><span>500 nm · GREEN</span><span>700 nm · RED</span>
+      </div>
+      <div class="vis-detail" id="specDetail">
+        <div class="swatch" style="background:#22c55e;"></div>
+        <div>
+          <div class="name">คลิกที่แถบสีเพื่อดูข้อมูล</div>
+          <div class="meta">CLICK SPECTRUM TO INSPECT</div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="rainbow-strip">
+        <div style="background:#7c3aed;" onclick="showColor('violet')">ม่วง</div>
+        <div style="background:#4f46e5;" onclick="showColor('indigo')">คราม</div>
+        <div style="background:#2563eb;" onclick="showColor('blue')">น้ำเงิน</div>
+        <div style="background:#16a34a;" onclick="showColor('green')">เขียว</div>
+        <div style="background:#facc15;color:#1a1a1a;" onclick="showColor('yellow')">เหลือง</div>
+        <div style="background:#f97316;" onclick="showColor('orange')">ส้ม</div>
+        <div style="background:#dc2626;" onclick="showColor('red')">แดง</div>
+      </div>
+      <div class="vis-detail" id="colorInfoBox" style="grid-template-columns:1fr;">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--ink-low);letter-spacing:0.14em;">// SELECT COLOR ABOVE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WAVEFREQ ============ -->
+<section id="sec-wavefreq" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.05 / WAVELENGTH × FREQUENCY</div>
+      <h1 data-i18n="sec-h1-wavefreq"><strong>ความยาวคลื่น</strong> & ความถี่</h1>
+      <p class="lead" data-i18n="sec-lead-wavefreq">ความสัมพันธ์เชิงผกผันที่กำหนดสีและพลังงานของแสง</p>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1.3fr 1fr;">
+      <div>
+        <div class="kicker">FUNDAMENTAL EQUATION</div>
+        <div class="formula lg" style="text-align:left;margin-top:14px;">c = λ × f</div>
+        <p style="margin-top:14px;">ความยาวคลื่นมากขึ้น <span class="highlight">⇒ ความถี่น้อยลง</span> และในทางกลับกัน — เป็นความสัมพันธ์แบบผกผันที่กำหนดสีและพลังงานของแสง</p>
+      </div>
+      <div>
+        <div class="grid-3" style="border:1px solid var(--line);gap:0;">
+          <div class="stat-tile cyan" style="border:none;border-right:1px solid var(--line);"><div class="lbl">VAR · c</div><div class="val">3·10⁸<span class="unit">m/s</span></div><div class="desc">ความเร็วแสง</div></div>
+          <div class="stat-tile amber" style="border:none;border-right:1px solid var(--line);"><div class="lbl">VAR · λ</div><div class="val">nm</div><div class="desc">ความยาวคลื่น</div></div>
+          <div class="stat-tile magenta" style="border:none;"><div class="lbl">VAR · f</div><div class="val">Hz</div><div class="desc">ความถี่</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;">
+      <div class="kicker">CALCULATOR · 5.2</div>
+      <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">เครื่องคำนวณคลื่นแสง</h2>
+      <div class="calc-grid">
+        <div class="calc-input">
+          <label>WAVELENGTH λ · NANOMETERS</label>
+          <input id="calcLambda" type="number" value="500" min="380" max="780" oninput="calcFromLambda()">
+        </div>
+        <div class="calc-input">
+          <label>FREQUENCY f · 10¹⁴ HZ</label>
+          <input id="calcFreq" type="number" value="6.00" min="3.8" max="7.9" step="0.01" oninput="calcFromFreq()">
+        </div>
+      </div>
+      <div class="calc-result">
+        <div class="swatch" id="calcColorSwatch" style="background:#22c55e;"></div>
+        <div>
+          <div class="meta-name" id="calcColorName">สีเขียว · GREEN</div>
+          <div class="meta-detail" id="calcDetails">λ = 500 nm · f = 6.00 × 10¹⁴ Hz · E ∝ f</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;">
+      <div class="kicker">REFERENCE TABLE · 5.3</div>
+      <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">ตารางสี ความยาวคลื่น และความถี่</h2>
+      <div style="overflow-x:auto;border:1px solid var(--line);">
+        <table>
+          <thead><tr><th>COLOR</th><th>WAVELENGTH (nm)</th><th>FREQUENCY (×10¹⁴ Hz)</th><th>EXAMPLE</th></tr></thead>
+          <tbody id="colorTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAWS ============ -->
+<section id="sec-laws" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.06 / WAVE LAWS</div>
+      <h1 data-i18n="sec-h1-laws"><strong>สมบัติคลื่น</strong> — Reflection · Refraction · Interference · Diffraction</h1>
+      <p class="lead" data-i18n="sec-lead-laws">กฎของคลื่นที่ใช้กับแสงและคลื่นแม่เหล็กไฟฟ้าทุกชนิด</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showLawTab('refl',event)"><span class="num">6.1</span><span data-i18n="ltab-refl">การสะท้อน</span></button>
+      <button class="tab" onclick="showLawTab('refr',event)"><span class="num">6.2</span><span data-i18n="ltab-refr">การหักเห</span></button>
+      <button class="tab" onclick="showLawTab('total',event)"><span class="num">6.3</span><span data-i18n="ltab-total">การสะท้อนกลับหมด</span></button>
+      <button class="tab" onclick="showLawTab('interf',event)"><span class="num">6.4</span><span data-i18n="ltab-interf">การแทรกสอด</span></button>
+      <button class="tab" onclick="showLawTab('diffr',event)"><span class="num">6.5</span><span data-i18n="ltab-diffr">การเลี้ยวเบน</span></button>
+    </div>
+
+    <div id="law-refl" class="law-tab">
+      <div class="grid-2" style="grid-template-columns:1fr 1.2fr;">
+        <div>
+          <h2 data-i18n="law-refl-h2">กฎการสะท้อนแสง</h2>
+          <p style="margin-top:14px;">1. รังสีตกกระทบ เส้นปกติ และรังสีสะท้อน อยู่ในระนาบเดียวกัน</p>
+          <p style="margin-top:6px;">2. <span class="highlight">มุมตกกระทบ = มุมสะท้อน</span></p>
+          <div class="formula" id="reflFormulaBox">θᵢ = θᵣ = <span id="reflFormula">45</span>°</div>
+        </div>
+        <div>
+          <div class="canvas-wrap">
+            <div class="canvas-label">REFL/SIM</div>
+            <canvas id="reflectCanvas" width="600" height="320"></canvas>
+          </div>
+          <div class="control-row">
+            <div class="control">
+              <label>ANGLE OF INCIDENCE θᵢ <span class="v" id="reflAngleVal">45°</span></label>
+              <input type="range" id="reflAngle" min="10" max="80" value="45" oninput="drawReflect()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="law-refr" class="law-tab" style="display:none;">
+      <div class="grid-2" style="grid-template-columns:1fr 1.2fr;">
+        <div>
+          <h2 data-i18n="law-refr-h2">กฎของสเนลล์ · Snell's Law</h2>
+          <p style="margin-top:14px;">เมื่อแสงผ่านจากตัวกลางหนึ่งไปอีกตัวกลาง ความเร็วเปลี่ยน ทำให้แสงเปลี่ยนทิศทาง</p>
+          <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+          <div class="formula" id="snellFormula" style="font-size:16px;">1.00 × sin 30° = 1.50 × sin θ₂</div>
+        </div>
+        <div>
+          <div class="canvas-wrap">
+            <div class="canvas-label">REFR/SIM</div>
+            <canvas id="refractCanvas" width="600" height="340"></canvas>
+          </div>
+          <div class="control-row" style="grid-template-columns:1fr auto;">
+            <div class="control">
+              <label>ANGLE θ₁ <span class="v" id="refrAngleVal">30°</span></label>
+              <input type="range" id="refrAngle" min="5" max="75" value="30" oninput="drawRefract()">
+            </div>
+            <div class="control">
+              <label>MEDIUM</label>
+              <select id="mediumSelect" onchange="drawRefract()">
+                <option value="1.33">น้ำ · n=1.33</option>
+                <option value="1.50" selected>แก้ว · n=1.50</option>
+                <option value="2.42">เพชร · n=2.42</option>
+                <option value="1.0003">อากาศ · n=1.00</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="law-total" class="law-tab" style="display:none;">
+      <h2 data-i18n="law-total-h2">การสะท้อนกลับหมด · Total Internal Reflection</h2>
+      <p style="margin:14px 0;color:var(--ink-mid);max-width:760px;">เมื่อแสงเดินทางจากตัวกลางหนาแน่นกว่าไปยังตัวกลางเบากว่า และมุมตกกระทบ <span class="highlight">มากกว่ามุมวิกฤต</span> แสงจะสะท้อนกลับหมดภายใน</p>
+      <div class="formula">sin θc = n₂ / n₁</div>
+      <div class="grid-3" style="margin-top:20px;">
+        <div class="stat-tile cyan"><div class="lbl">FIBER OPTIC</div><div class="val" style="font-size:18px;">ใยแก้วนำแสง</div><div class="desc">อินเทอร์เน็ตความเร็วสูง</div></div>
+        <div class="stat-tile amber"><div class="lbl">DIAMOND · θc 24°</div><div class="val" style="font-size:18px;">เพชร</div><div class="desc">มุมวิกฤตต่ำมาก เพชรจึงวาว</div></div>
+        <div class="stat-tile magenta"><div class="lbl">ENDOSCOPE</div><div class="val" style="font-size:18px;">เอนโดสโคป</div><div class="desc">ตรวจภายในร่างกาย</div></div>
+      </div>
+    </div>
+
+    <div id="law-interf" class="law-tab" style="display:none;">
+      <div class="grid-2" style="grid-template-columns:1fr 1.2fr;">
+        <div>
+          <h2 data-i18n="law-interf-h2">การแทรกสอด · Interference</h2>
+          <p style="margin-top:14px;">เมื่อคลื่นแสงสองชุดเดินทางมาพบกัน เกิดการ<span class="highlight">รวมกันของคลื่น (Superposition)</span> ได้สองแบบ</p>
+          <div class="grid-2" style="margin-top:18px;border:1px solid var(--line);gap:0;">
+            <div style="padding:18px;border-right:1px solid var(--line);"><div style="font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:0.14em;">+ CONSTRUCTIVE</div><div style="font-size:14px;margin-top:8px;color:var(--ink);font-weight:600;">เสริม → สว่างขึ้น</div><div style="font-family:var(--mono);font-size:11px;color:var(--ink-mid);margin-top:6px;">A = A₁ + A₂</div></div>
+            <div style="padding:18px;"><div style="font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:0.14em;">– DESTRUCTIVE</div><div style="font-size:14px;margin-top:8px;color:var(--ink);font-weight:600;">หักล้าง → มืดลง</div><div style="font-family:var(--mono);font-size:11px;color:var(--ink-mid);margin-top:6px;">A = A₁ − A₂</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="canvas-wrap">
+            <div class="canvas-label">INTERFERENCE/SIM</div>
+            <canvas id="interfCanvas" width="700" height="240"></canvas>
+          </div>
+          <div class="control-row">
+            <div class="control">
+              <label>PHASE SHIFT φ <span class="v" id="phaseVal">0°</span></label>
+              <input type="range" id="phaseSlider" min="0" max="360" value="0" oninput="drawInterference()">
+            </div>
+          </div>
+          <div class="interf-result" id="interfResult">เฟสต่างกัน 0° → การแทรกสอดแบบเสริม (สว่างสุด)</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="law-diffr" class="law-tab" style="display:none;">
+      <div class="grid-2" style="grid-template-columns:1fr 1.2fr;">
+        <div>
+          <h2 data-i18n="law-diffr-h2">การเลี้ยวเบน · Diffraction</h2>
+          <p style="margin-top:14px;">เมื่อคลื่นแสงผ่าน<span class="highlight">ช่องแคบหรือขอบสิ่งกีดขวาง</span> คลื่นจะโค้งงอรอบขอบนั้น เลี้ยวเบนมากเมื่อ λ ≈ ขนาดช่อง</p>
+          <div class="grid-2" style="margin-top:18px;gap:14px;">
+            <div class="stat-tile"><div class="lbl">SOUND</div><div class="val" style="font-size:14px;">เสียงรอบมุม</div><div class="desc">เลี้ยวเบนดีกว่าแสง</div></div>
+            <div class="stat-tile"><div class="lbl">GRATING</div><div class="val" style="font-size:14px;">เกรตติง</div><div class="desc">แยกสีของแสง</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="canvas-wrap">
+            <div class="canvas-label">DIFFRACTION/SIM</div>
+            <canvas id="diffrCanvas" width="700" height="280"></canvas>
+          </div>
+          <div class="control-row">
+            <div class="control">
+              <label>SLIT WIDTH <span class="v" id="slitVal">3</span></label>
+              <input type="range" id="slitSlider" min="1" max="8" value="3" oninput="drawDiffraction()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUNLIGHT ============ -->
+<section id="sec-sunlight" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.07 / SOLAR DELIVERY</div>
+      <h1 data-i18n="sec-h1-sun"><strong>การเดินทาง</strong> ของแสงจากดวงอาทิตย์มายังโลก</h1>
+      <p class="lead" data-i18n="sec-lead-sun">149.6 ล้านกิโลเมตร · 8 นาที 19 วินาที · ขับเคลื่อนทุกชีวิตบนโลก</p>
+    </div>
+
+    <div class="kicker">SIMULATION · 7.1 · LIVE</div>
+    <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">จำลองการเดินทางของแสง · 3 × 10⁸ m/s</h2>
+
+    <div class="journey-wrap">
+      <div class="journey-canvas-wrap">
+        <canvas id="sunJourneyCanvas" height="260"></canvas>
+      </div>
+      <div class="journey-progress">
+        <div class="journey-prog-labels">
+          <span>☉ SUN · T+0</span>
+          <span id="distLabel">0.0 / 149.6 MIO KM</span>
+          <span>EARTH · T+499s</span>
+        </div>
+        <div class="journey-prog-track"><div class="journey-prog-fill" id="journeyProg" style="width:0%;"></div></div>
+      </div>
+      <div class="journey-controls">
+        <button class="icon-btn primary" id="sunPlayBtn" onclick="toggleSunAnim()">▶ Play</button>
+        <button class="icon-btn" onclick="resetSunAnim()">↺ Reset</button>
+        <div class="control" style="flex:1;min-width:200px;">
+          <label>SIMULATION SPEED <span class="v" id="simSpeedVal">4×</span></label>
+          <input type="range" id="simSpeed" min="1" max="8" value="4" oninput="document.getElementById('simSpeedVal').textContent=this.value+'×'">
+        </div>
+        <div class="journey-timer-box">
+          <div class="lbl">ELAPSED · T+</div>
+          <div class="val" id="sunTimer">0:00.0</div>
+        </div>
+      </div>
+      <div class="journey-milestone" id="milestoneBox">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">// STATUS:</span>
+        <span data-i18n="sun-prompt">กด PLAY เพื่อเริ่มจำลองการเดินทางของแสงจากดวงอาทิตย์</span>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:28px;">
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">DISTANCE</div><div style="font-family:var(--mono);font-size:28px;color:var(--amber);font-weight:300;margin-top:8px;">149.6</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-mid);margin-top:4px;letter-spacing:0.1em;">MILLION KM · AVG</div></div>
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">DELAY</div><div style="font-family:var(--mono);font-size:28px;color:var(--cyan);font-weight:300;margin-top:8px;">8:19</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-mid);margin-top:4px;letter-spacing:0.1em;">MIN:SEC PRECISE</div></div>
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">UNIT</div><div style="font-family:var(--mono);font-size:28px;color:var(--green);font-weight:300;margin-top:8px;">1 AU</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-mid);margin-top:4px;letter-spacing:0.1em;">ASTRONOMICAL UNIT</div></div>
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-low);letter-spacing:0.14em;">IRRADIANCE</div><div style="font-family:var(--mono);font-size:28px;color:var(--magenta);font-weight:300;margin-top:8px;">1361</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-mid);margin-top:4px;letter-spacing:0.1em;">W/m² SOLAR CONST.</div></div>
+    </div>
+
+    <div style="margin-top:48px;">
+      <div class="kicker">PHASES · 7.2</div>
+      <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">ขั้นตอนการเดินทางของแสง</h2>
+      <div class="timeline">
+        <div class="timeline-step open" onclick="this.classList.toggle('open')">
+          <div class="ts-head"><span class="ts-num">PHASE 01</span><span class="ts-title">กำเนิดแสงที่แกนกลางดวงอาทิตย์</span><span class="ts-time">T - 100,000 yr</span></div>
+          <div class="ts-detail">แกนกลางดวงอาทิตย์มีอุณหภูมิสูงถึง <span class="highlight">15 ล้านองศาเซลเซียส</span> เกิดปฏิกิริยา <span class="highlight">ฟิวชันนิวเคลียร์</span> ไฮโดรเจนรวมตัวเป็นฮีเลียม ปล่อยพลังงานออกมาในรูปโฟตอน (อนุภาคแสง)</div>
+        </div>
+        <div class="timeline-step magenta" onclick="this.classList.toggle('open')">
+          <div class="ts-head"><span class="ts-num">PHASE 02</span><span class="ts-title">เดินทางภายในดวงอาทิตย์</span><span class="ts-time">~100,000 yr</span></div>
+          <div class="ts-detail">แสงต้องชนกับอนุภาคในดวงอาทิตย์นับไม่ถ้วนก่อนออกมาได้ ใช้เวลา <span class="highlight">หลายหมื่นปี</span> กว่าจะออกสู่ผิวดาว แต่เมื่อออกสู่อวกาศแล้ว เดินทางเพียง 8 นาทีถึงโลก</div>
+        </div>
+        <div class="timeline-step" onclick="this.classList.toggle('open')">
+          <div class="ts-head"><span class="ts-num">PHASE 03</span><span class="ts-title">ออกจากผิวดวงอาทิตย์</span><span class="ts-time">T+0:00</span></div>
+          <div class="ts-detail">แสงออกจากชั้น Photosphere ที่อุณหภูมิ <span class="highlight">5,500°C</span> เดินทางในรูป <span class="highlight">คลื่นแม่เหล็กไฟฟ้า</span> ทุกความยาวคลื่น ตั้งแต่ UV, แสงที่มองเห็น ไปจนถึงอินฟราเรด</div>
+        </div>
+        <div class="timeline-step cyan" onclick="this.classList.toggle('open')">
+          <div class="ts-head"><span class="ts-num">PHASE 04</span><span class="ts-title">เดินทางในอวกาศ · 1 AU</span><span class="ts-time">T+0:00 → 8:10</span></div>
+          <div class="ts-detail">แสงเดินทางใน <span class="highlight">สุญญากาศอวกาศ</span> ที่ความเร็ว 299,792,458 m/s ผ่านดาวพุธ (3.2 นาที), ดาวศุกร์ (6.0 นาที) ก่อนถึงโลก ระหว่างทางไม่มีอะไรชะลอความเร็วได้</div>
+        </div>
+        <div class="timeline-step violet" onclick="this.classList.toggle('open')">
+          <div class="ts-head"><span class="ts-num">PHASE 05</span><span class="ts-title">เข้าสู่ชั้นบรรยากาศโลก</span><span class="ts-time">T+8:10</span></div>
+          <div class="ts-detail">แสงชะลอความเร็วลงเล็กน้อยเมื่อเข้าชั้นบรรยากาศ <span class="highlight">โอโซนกรอง UV อันตราย</span> ออก แสงสีฟ้ากระเจิง ทำให้ท้องฟ้าดูสีฟ้า แสงที่เหลือเดินทางต่อสู่พื้นผิวโลก</div>
+        </div>
+        <div class="timeline-step green" onclick="this.classList.toggle('open')">
+          <div class="ts-head"><span class="ts-num">PHASE 06</span><span class="ts-title">ถึงพื้นผิวโลก</span><span class="ts-time">T+8:19</span></div>
+          <div class="ts-detail">แสงอาทิตย์ที่ถึงพื้นโลกมีพลังงาน <span class="highlight">~1,361 W/m²</span> (Solar Constant) ขับเคลื่อนวัฏจักรน้ำ การสังเคราะห์แสง สภาพอากาศ และชีวิตทั้งหมดบนโลก</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:48px;">
+      <div class="kicker">SOLAR COMPOSITION · 7.3</div>
+      <h2 style="font-family:var(--sans);font-weight:300;font-size:24px;margin:10px 0 18px;">แสงอาทิตย์ประกอบด้วยอะไรบ้าง</h2>
+      <div style="display:flex;height:60px;border:1px solid var(--line);">
+        <div style="flex:7;background:linear-gradient(90deg,#312e81,#5b21b6);display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:11px;color:#fff;letter-spacing:0.14em;">UV · 7%</div>
+        <div style="flex:44;background:linear-gradient(90deg,#3b82f6,#22c55e,#facc15,#f97316,#ef4444);display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:11px;color:#000;letter-spacing:0.14em;font-weight:600;">VISIBLE · 44%</div>
+        <div style="flex:49;background:linear-gradient(90deg,#dc2626,#7c2d12);display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:11px;color:#fff;letter-spacing:0.14em;">INFRARED · 49%</div>
+      </div>
+      <div class="grid-3" style="margin-top:20px;">
+        <div class="stat-tile" style="border-left:3px solid var(--violet);"><div class="lbl">UV · ULTRAVIOLET</div><div class="val" style="font-size:18px;">7%</div><div class="desc">ทำให้ผิวไหม้, ฆ่าเชื้อโรค โอโซนกรองส่วนใหญ่ออก</div></div>
+        <div class="stat-tile" style="border-left:3px solid var(--amber);"><div class="lbl">VISIBLE · 380–780 nm</div><div class="val" style="font-size:18px;">44%</div><div class="desc">ตามองเห็น ช่วยพืชสังเคราะห์แสง</div></div>
+        <div class="stat-tile" style="border-left:3px solid var(--red);"><div class="lbl">IR · INFRARED</div><div class="val" style="font-size:18px;">49%</div><div class="desc">ให้ความร้อนแก่โลก ทำให้อุณหภูมิพอเหมาะ</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DAILY ============ -->
+<section id="sec-daily" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.08 / APPLIED PHYSICS</div>
+      <h1 data-i18n="sec-h1-daily"><strong>คลื่นแสง</strong> ในชีวิตประจำวัน</h1>
+      <p class="lead" data-i18n="sec-lead-daily">12 ปรากฏการณ์และเทคโนโลยีรอบตัวที่ทำงานด้วยฟิสิกส์ของแสง</p>
+    </div>
+    <div class="daily-grid" id="dailyGrid"></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="sec-quiz" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="crumbs">CH.09 / KNOWLEDGE CHECK</div>
+      <h1 data-i18n="sec-h1-quiz"><strong>แบบทดสอบ</strong> — 12 Questions</h1>
+      <p class="lead" data-i18n="sec-lead-quiz">ทดสอบความเข้าใจของคุณกับคำถาม 12 ข้อ ครอบคลุมเนื้อหาทั้งหมด</p>
+    </div>
+    <div class="quiz-wrap">
+      <div class="quiz-prog-wrap">
+        <div class="quiz-prog-num" id="quizQNum">QUESTION 01 / 12</div>
+        <div class="quiz-prog"><div class="quiz-prog-fill" id="quizProg" style="width:0%"></div></div>
+      </div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-fb" id="quizFB"></div>
+      <button class="icon-btn primary quiz-next-btn" id="quizNextBtn" onclick="nextQuestion()" style="display:none;" data-i18n="quiz-next">NEXT →</button>
+      <div id="quizScore" class="quiz-score" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>LUMINA · LIGHT WAVE LAB · v1.0 / 2026</div>
+      <div>GRADE 5 · OPTICAL PHYSICS</div>
+      <div>EDUCATIONAL · CC-BY</div>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<script src="คลื่นแสง_modern.js"></script>
+</body>
+</html>
