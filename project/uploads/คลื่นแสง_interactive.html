@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คลื่นแสง - สื่อการสอน ป.5</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap');
+  :root {
+    --primary: #1a1a2e; --accent: #e94560; --blue: #0f3460;
+    --gold: #f5a623; --teal: #00b4d8; --purple: #7b2d8b;
+    --green: #06d6a0; --orange: #ff9f1c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Sarabun',sans-serif; background:#0a0a1a; color:#fff; overflow-x:hidden; }
+
+  /* NAV */
+  #nav { position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(10,10,26,0.95); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.1);
+    display:flex; align-items:center; padding:8px 20px; gap:6px; flex-wrap:wrap; }
+  #nav .logo { font-size:1.2rem; font-weight:800; color:#f5a623; margin-right:10px; white-space:nowrap; }
+  .nav-btn { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+    color:#ccc; padding:5px 12px; border-radius:20px; cursor:pointer; font-size:0.78rem;
+    font-family:'Sarabun',sans-serif; transition:all .3s; white-space:nowrap; }
+  .nav-btn:hover, .nav-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  /* SECTIONS */
+  .section { display:none; padding:80px 20px 40px; min-height:100vh; }
+  .section.active { display:block; }
+
+  /* HERO */
+  #sec-home { display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; background:radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 70%); }
+  #sec-home.active { display:flex; }
+  .hero-title { font-size:3.5rem; font-weight:800; line-height:1.5; margin-bottom:16px;
+    padding-top:16px;
+    background:linear-gradient(135deg,#f5a623,#e94560,#00b4d8,#06d6a0);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero-sub { font-size:1.2rem; color:#aaa; margin-bottom:30px; }
+  .hero-btns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn-start { background:linear-gradient(135deg,#e94560,#f5a623); border:none;
+    color:#fff; padding:12px 28px; border-radius:25px; font-size:1rem; font-weight:700;
+    cursor:pointer; font-family:'Sarabun',sans-serif; transition:transform .2s,box-shadow .2s; }
+  .btn-start:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(233,69,96,0.5); }
+  .topic-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-top:30px; max-width:700px; }
+  .topic-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    border-radius:12px; padding:16px 10px; cursor:pointer; transition:all .3s; text-align:center; }
+  .topic-card:hover { background:rgba(255,255,255,0.12); transform:translateY(-3px); }
+  .topic-card .icon { font-size:2rem; margin-bottom:6px; }
+  .topic-card .label { font-size:0.82rem; color:#ddd; }
+
+  /* CONTENT CARDS */
+  .card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.6rem; font-weight:700; margin-bottom:12px; color:#f5a623; }
+  .card h3 { font-size:1.2rem; font-weight:600; margin-bottom:8px; color:#00b4d8; }
+  .card p { line-height:1.8; color:#ccc; font-size:1rem; }
+
+  .section-title { font-size:2rem; font-weight:800; text-align:center; margin-bottom:24px;
+    padding-top:12px; line-height:1.5;
+    background:linear-gradient(135deg,#f5a623,#e94560); -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent; background-clip:text; }
+
+  /* WAVE CANVAS */
+  #waveCanvas { width:100%; border-radius:12px; background:#0d0d2b; display:block; }
+  .wave-controls { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; }
+  .ctrl-group { flex:1; min-width:200px; }
+  .ctrl-group label { font-size:0.85rem; color:#aaa; display:block; margin-bottom:4px; }
+  input[type=range] { width:100%; accent-color:#e94560; }
+  .wave-info { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+  .winfo { background:rgba(255,255,255,0.07); border-radius:10px; padding:12px; text-align:center; }
+  .winfo .val { font-size:1.4rem; font-weight:700; color:#f5a623; }
+  .winfo .lbl { font-size:0.78rem; color:#888; margin-top:2px; }
+
+  /* SPECTRUM */
+  #spectrumBar { height:50px; border-radius:10px; width:100%;
+    background:linear-gradient(to right,#7b00ff,#4400ff,#0000ff,#0080ff,#00c8ff,#00ff80,#80ff00,#ffff00,#ffa500,#ff4500,#ff0000);
+    position:relative; margin:12px 0; cursor:crosshair; }
+  #specNeedle { position:absolute; top:-8px; width:3px; height:66px;
+    background:#fff; border-radius:2px; pointer-events:none; transition:left .1s; }
+  .spec-detail { background:rgba(255,255,255,0.07); border-radius:12px; padding:16px;
+    text-align:center; margin-top:10px; min-height:80px; }
+  .spec-detail .color-swatch { width:60px; height:60px; border-radius:50%; margin:0 auto 8px;
+    border:3px solid rgba(255,255,255,0.3); }
+  .spec-labels { display:flex; justify-content:space-between; font-size:0.7rem; color:#888; }
+
+  /* RAINBOW */
+  .rainbow-strip { display:flex; border-radius:12px; overflow:hidden; height:60px; margin:12px 0; }
+  .rainbow-strip div { flex:1; display:flex; align-items:center; justify-content:center;
+    font-size:0.85rem; font-weight:700; cursor:pointer; transition:flex .3s; color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,0.7); }
+  .rainbow-strip div:hover { flex:2.5; }
+  .color-info-box { background:rgba(255,255,255,0.07); border-radius:12px; padding:16px;
+    min-height:80px; margin-top:10px; text-align:center; }
+
+  /* EM SPECTRUM */
+  .em-scroll { overflow-x:auto; padding-bottom:8px; }
+  .em-bar { display:flex; gap:4px; min-width:700px; }
+  .em-seg { flex:1; border-radius:8px; padding:10px 4px; text-align:center;
+    cursor:pointer; transition:transform .2s; }
+  .em-seg:hover { transform:scaleY(1.1); }
+  .em-seg .em-name { font-size:0.75rem; font-weight:700; }
+  .em-seg .em-wl { font-size:0.65rem; color:rgba(255,255,255,0.7); margin-top:3px; }
+  .em-info { background:rgba(255,255,255,0.07); border-radius:12px; padding:16px;
+    margin-top:10px; min-height:70px; text-align:center; }
+
+  /* LAWS */
+  #reflectionCanvas, #refractionCanvas { width:100%; border-radius:12px;
+    background:#0d0d2b; display:block; }
+  .law-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .law-controls label { color:#aaa; font-size:0.85rem; }
+
+  /* SPEED */
+  .speed-visual { background:#0d0d2b; border-radius:12px; padding:20px; margin:12px 0; }
+  .speed-bar-wrap { display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .speed-bar-label { width:100px; font-size:0.85rem; color:#aaa; text-align:right; }
+  .speed-bar { height:20px; border-radius:10px; transition:width 1s; }
+  .speed-bar-val { font-size:0.8rem; color:#f5a623; white-space:nowrap; }
+
+  /* DAILY LIFE */
+  .daily-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .daily-card { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+    border-radius:14px; padding:18px; cursor:pointer; transition:all .3s; text-align:center; }
+  .daily-card:hover { transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+  .daily-card .di { font-size:2.5rem; margin-bottom:8px; }
+  .daily-card h4 { color:#f5a623; font-size:1rem; margin-bottom:6px; }
+  .daily-card p { font-size:0.83rem; color:#bbb; line-height:1.6; }
+
+  /* QUIZ */
+  .quiz-progress { background:rgba(255,255,255,0.1); border-radius:10px; height:8px; margin-bottom:20px; }
+  .quiz-prog-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,#06d6a0,#00b4d8); transition:width .4s; }
+  .quiz-q { font-size:1.15rem; font-weight:600; margin-bottom:20px; color:#fff; line-height:1.6; }
+  .quiz-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .quiz-opt { background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.15);
+    color:#ddd; padding:12px 16px; border-radius:12px; cursor:pointer;
+    font-family:'Sarabun',sans-serif; font-size:0.95rem; transition:all .2s; text-align:left; }
+  .quiz-opt:hover { background:rgba(255,255,255,0.14); border-color:#00b4d8; color:#fff; }
+  .quiz-opt.correct { background:rgba(6,214,160,0.2); border-color:#06d6a0; color:#06d6a0; }
+  .quiz-opt.wrong { background:rgba(233,69,96,0.2); border-color:#e94560; color:#e94560; }
+  .quiz-opt.disabled { pointer-events:none; }
+  .quiz-feedback { margin-top:14px; padding:12px 16px; border-radius:10px; font-size:0.95rem; min-height:50px; }
+  .quiz-feedback.ok { background:rgba(6,214,160,0.15); color:#06d6a0; }
+  .quiz-feedback.no { background:rgba(233,69,96,0.15); color:#e94560; }
+  .quiz-next { margin-top:12px; background:linear-gradient(135deg,#0f3460,#00b4d8);
+    border:none; color:#fff; padding:10px 24px; border-radius:20px; cursor:pointer;
+    font-family:'Sarabun',sans-serif; font-size:0.95rem; display:none; }
+  .quiz-next:hover { opacity:.85; }
+  .quiz-score { text-align:center; padding:30px; }
+  .quiz-score .big { font-size:4rem; font-weight:800; }
+  .quiz-score .msg { font-size:1.3rem; margin:10px 0 20px; color:#aaa; }
+  .quiz-restart { background:linear-gradient(135deg,#e94560,#f5a623); border:none;
+    color:#fff; padding:12px 30px; border-radius:25px; cursor:pointer;
+    font-family:'Sarabun',sans-serif; font-size:1rem; font-weight:700; }
+
+  /* FORMULA BOX */
+  .formula { background:rgba(245,166,35,0.1); border:1px solid rgba(245,166,35,0.3);
+    border-radius:10px; padding:14px 20px; margin:12px 0; text-align:center;
+    font-size:1.3rem; font-weight:700; color:#f5a623; }
+
+  /* INFO BOXES */
+  .info-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+  .info-box { background:rgba(255,255,255,0.06); border-radius:12px; padding:16px; text-align:center; }
+  .info-box .big-num { font-size:1.8rem; font-weight:800; color:#00b4d8; }
+  .info-box .unit { font-size:0.85rem; color:#f5a623; }
+  .info-box .desc { font-size:0.8rem; color:#999; margin-top:4px; }
+
+  /* ANIMATED LIGHT RAY */
+  @keyframes ray { 0%{opacity:1;transform:scaleX(0) translateX(0);transform-origin:left}
+    50%{opacity:1;transform:scaleX(1)} 100%{opacity:0;transform:scaleX(1) translateX(100%)} }
+  @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+  .light-ray { height:3px; background:linear-gradient(90deg,transparent,#f5a623,transparent);
+    border-radius:2px; animation:ray 2s infinite; }
+
+  /* TABS inside sections */
+  .tab-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+    color:#aaa; padding:7px 16px; border-radius:20px; cursor:pointer; font-size:0.85rem;
+    font-family:'Sarabun',sans-serif; transition:all .2s; }
+  .tab.active { background:#e94560; border-color:#e94560; color:#fff; }
+
+  /* JOURNEY STEPS */
+  .journey-step { display:flex; gap:16px; align-items:flex-start; padding-left:14px; cursor:pointer; }
+  .step-dot { width:32px; height:32px; min-width:32px; border-radius:50%; display:flex;
+    align-items:center; justify-content:center; font-size:0.9rem; z-index:1;
+    box-shadow:0 0 12px rgba(255,255,255,0.2); }
+  .step-content { flex:1; background:rgba(255,255,255,0.05); border-radius:10px; padding:12px 14px;
+    transition:background .2s; }
+  .journey-step:hover .step-content { background:rgba(255,255,255,0.1); }
+  .step-title { font-weight:700; font-size:0.95rem; margin-bottom:4px; }
+  .step-detail { font-size:0.85rem; color:#bbb; line-height:1.6; display:none; margin-top:6px; }
+  .journey-step.open .step-detail { display:block; }
+  .journey-step.open .step-content { background:rgba(255,255,255,0.09); }
+
+  .highlight { color:#f5a623; font-weight:700; }
+  .badge { display:inline-block; background:rgba(0,180,216,0.2); border:1px solid #00b4d8;
+    color:#00b4d8; padding:2px 10px; border-radius:10px; font-size:0.78rem; margin:2px; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:#111; }
+  ::-webkit-scrollbar-thumb { background:#444; border-radius:3px; }
+
+  .max-w { max-width:900px; margin:0 auto; }
+
+  /* Floating particles */
+  .particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+  .particle { position:absolute; border-radius:50%; animation:float linear infinite; opacity:0.15; }
+  @keyframes float { 0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+    10%{opacity:.15} 90%{opacity:.15} 100%{transform:translateY(-100px) rotate(360deg);opacity:0} }
+
+  .content-wrap { position:relative; z-index:1; }
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo" data-i18n="logo">🔆 คลื่นแสง</div>
+  <button class="nav-btn active" onclick="showSection('home')" data-i18n="nav-home">🏠 หน้าแรก</button>
+  <button class="nav-btn" onclick="showSection('wave')" data-i18n="nav-wave">🌊 คลื่นแสง</button>
+  <button class="nav-btn" onclick="showSection('props')" data-i18n="nav-props">✨ คุณสมบัติ</button>
+  <button class="nav-btn" onclick="showSection('speed')" data-i18n="nav-speed">⚡ ความเร็วแสง</button>
+  <button class="nav-btn" onclick="showSection('spectrum')" data-i18n="nav-spectrum">🌈 สเปกตรัม</button>
+  <button class="nav-btn" onclick="showSection('wavefreq')" data-i18n="nav-wavefreq">📊 ความยาว/ความถี่</button>
+  <button class="nav-btn" onclick="showSection('laws')" data-i18n="nav-laws">🌊 สมบัติของคลื่น</button>
+  <button class="nav-btn" onclick="showSection('sunlight')" data-i18n="nav-sunlight">☀️ แสงอาทิตย์</button>
+  <button class="nav-btn" onclick="showSection('daily')" data-i18n="nav-daily">🌍 ชีวิตประจำวัน</button>
+  <button class="nav-btn" onclick="showSection('quiz')" data-i18n="nav-quiz">🎯 แบบทดสอบ</button>
+  <button class="nav-btn" id="langToggleBtn" onclick="toggleLang()" style="background:rgba(0,180,216,0.2);border-color:#00b4d8;color:#00b4d8;font-weight:700;margin-left:6px;">🌐 EN</button>
+</nav>
+
+<!-- ==================== HOME ==================== -->
+<section id="sec-home" class="section active">
+  <div class="content-wrap" style="text-align:center;padding-top:60px;">
+    <div class="light-ray" style="width:300px;margin:0 auto 30px;"></div>
+    <h1 class="hero-title" data-i18n="hero-title">คลื่นแสง<br>Light Waves</h1>
+    <p class="hero-sub" data-i18n="hero-sub">สื่อการสอนวิทยาศาสตร์ ชั้น ป.5 | Interactive Learning</p>
+    <div class="hero-btns">
+      <button class="btn-start" onclick="showSection('wave')" data-i18n="btn-start">เริ่มเรียนเลย! 🚀</button>
+      <button class="btn-start" style="background:linear-gradient(135deg,#0f3460,#00b4d8);" onclick="showSection('quiz')" data-i18n="btn-quiz">ทดสอบความรู้ 🎯</button>
+    </div>
+    <div class="topic-grid" style="margin:40px auto;">
+      <div class="topic-card" onclick="showSection('wave')"><div class="icon">🌊</div><div class="label" data-i18n="topic-wave">คลื่นแสงคืออะไร</div></div>
+      <div class="topic-card" onclick="showSection('props')"><div class="icon">✨</div><div class="label" data-i18n="topic-props">คุณสมบัติของแสง</div></div>
+      <div class="topic-card" onclick="showSection('speed')"><div class="icon">⚡</div><div class="label" data-i18n="topic-speed">ความเร็วแสง</div></div>
+      <div class="topic-card" onclick="showSection('spectrum')"><div class="icon">🌈</div><div class="label" data-i18n="topic-spectrum">สเปกตรัมแสง</div></div>
+      <div class="topic-card" onclick="showSection('wavefreq')"><div class="icon">📊</div><div class="label" data-i18n="topic-wavefreq">ความยาว & ความถี่</div></div>
+      <div class="topic-card" onclick="showSection('laws')"><div class="icon">🌊</div><div class="label" data-i18n="topic-laws">สมบัติของคลื่น</div></div>
+      <div class="topic-card" onclick="showSection('sunlight')"><div class="icon">☀️</div><div class="label" data-i18n="topic-sunlight">แสงจากดวงอาทิตย์</div></div>
+      <div class="topic-card" onclick="showSection('daily')"><div class="icon">🌍</div><div class="label" data-i18n="topic-daily">แสงรอบตัวเรา</div></div>
+      <div class="topic-card" onclick="showSection('quiz')"><div class="icon">🎯</div><div class="label" data-i18n="topic-quiz">แบบทดสอบ</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== WAVE ==================== -->
+<section id="sec-wave" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-wave">🌊 คลื่นแสงคืออะไร?</h1>
+  <div class="card">
+    <h2 data-i18n="wave-h2">แสงคือคลื่นแม่เหล็กไฟฟ้า</h2>
+    <p data-i18n="wave-p1">แสงเป็น<span class="highlight"> คลื่นแม่เหล็กไฟฟ้า (Electromagnetic Wave)</span> ที่สามารถเดินทางได้ในสุญญากาศ ไม่ต้องอาศัยตัวกลาง ประกอบด้วยสนามไฟฟ้าและสนามแม่เหล็กที่สั่นตั้งฉากกัน</p>
+    <br>
+    <p data-i18n="wave-p2">แสงที่ตามองเห็นได้ (Visible Light) มีความยาวคลื่น <span class="highlight">380–780 นาโนเมตร</span> เป็นเพียงส่วนเล็กๆ ของสเปกตรัมคลื่นแม่เหล็กไฟฟ้าทั้งหมด</p>
+  </div>
+
+  <div class="card">
+    <h3 data-i18n="wave-sim-h3">🎛️ จำลองคลื่นแสง — ปรับค่าได้เลย!</h3>
+    <canvas id="waveCanvas" height="160"></canvas>
+    <div class="wave-controls">
+      <div class="ctrl-group">
+        <label>ความถี่ (Frequency): <span id="freqVal">3</span> Hz</label>
+        <input type="range" id="freqSlider" min="1" max="10" value="3" oninput="updateWave()">
+      </div>
+      <div class="ctrl-group">
+        <label>แอมพลิจูด (Amplitude): <span id="ampVal">50</span></label>
+        <input type="range" id="ampSlider" min="10" max="70" value="50" oninput="updateWave()">
+      </div>
+      <div class="ctrl-group">
+        <label>สี (Color)</label>
+        <select id="colorSelect" onchange="updateWave()" style="width:100%;padding:5px;background:#222;color:#fff;border:1px solid #444;border-radius:6px;font-family:Sarabun,sans-serif;">
+          <option value="#ff0000">🔴 แดง</option>
+          <option value="#ff7700">🟠 ส้ม</option>
+          <option value="#ffff00">🟡 เหลือง</option>
+          <option value="#00ff00">🟢 เขียว</option>
+          <option value="#00b4d8" selected>🔵 ฟ้า</option>
+          <option value="#4400ff">🔵 น้ำเงิน</option>
+          <option value="#9900ff">🟣 ม่วง</option>
+        </select>
+      </div>
+    </div>
+    <div class="wave-info">
+      <div class="winfo"><div class="val" id="wFreq">3</div><div class="lbl">ความถี่ (Hz)</div></div>
+      <div class="winfo"><div class="val" id="wAmp">50</div><div class="lbl">แอมพลิจูด</div></div>
+      <div class="winfo"><div class="val" id="wLen">—</div><div class="lbl">ความยาวคลื่น (px)</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📌 ส่วนประกอบของคลื่น</h3>
+    <div class="info-row">
+      <div class="info-box"><div class="big-num">🔝</div><div class="unit">สันคลื่น (Crest)</div><div class="desc">จุดสูงสุดของคลื่น</div></div>
+      <div class="info-box"><div class="big-num">🔽</div><div class="unit">ท้องคลื่น (Trough)</div><div class="desc">จุดต่ำสุดของคลื่น</div></div>
+      <div class="info-box"><div class="big-num">↔️</div><div class="unit">ความยาวคลื่น (λ)</div><div class="desc">ระยะสันคลื่น ถึง สันคลื่น</div></div>
+      <div class="info-box"><div class="big-num">↕️</div><div class="unit">แอมพลิจูด (A)</div><div class="desc">ความสูงจากแกนกลาง</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== PROPERTIES ==================== -->
+<section id="sec-props" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-props">✨ คุณสมบัติของแสง</h1>
+  <div class="tab-row">
+    <button class="tab active" onclick="showPropTab('reflect')" data-i18n="tab-reflect">🪞 การสะท้อน</button>
+    <button class="tab" onclick="showPropTab('refract')" data-i18n="tab-refract">💧 การหักเห</button>
+    <button class="tab" onclick="showPropTab('absorb')" data-i18n="tab-absorb">⚫ การดูดกลืน</button>
+    <button class="tab" onclick="showPropTab('transmit')" data-i18n="tab-transmit">💡 การส่องผ่าน</button>
+    <button class="tab" onclick="showPropTab('diffract')" data-i18n="tab-diffract">🌀 การเลี้ยวเบน</button>
+  </div>
+
+  <div id="prop-reflect" class="prop-tab">
+    <div class="card">
+      <h2 data-i18n="prop-reflect-h2">🪞 การสะท้อนของแสง (Reflection)</h2>
+      <p>เมื่อแสงกระทบพื้นผิว แสงจะสะท้อนกลับ โดยมุมตกกระทบ <span class="highlight">= มุมสะท้อน</span> เสมอ เรียกว่า <strong>กฎการสะท้อนแสง</strong></p>
+      <div style="background:#0d0d2b;border-radius:12px;padding:20px;margin-top:12px;text-align:center;">
+        <canvas id="reflectDemoCanvas" width="400" height="200" style="max-width:100%;border-radius:8px;"></canvas>
+      </div>
+      <div class="formula">มุมตกกระทบ (θᵢ) = มุมสะท้อน (θᵣ)</div>
+      <p style="margin-top:10px;">ตัวอย่าง: กระจก, ผิวน้ำนิ่ง, โลหะขัดมัน</p>
+    </div>
+  </div>
+
+  <div id="prop-refract" class="prop-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="prop-refract-h2">💧 การหักเหของแสง (Refraction)</h2>
+      <p>เมื่อแสงผ่านจากตัวกลางหนึ่งไปอีกตัวกลาง ความเร็วเปลี่ยน ทำให้ <span class="highlight">แสงเปลี่ยนทิศทาง</span></p>
+      <div style="background:#0d0d2b;border-radius:12px;padding:20px;margin-top:12px;text-align:center;">
+        <canvas id="refractDemoCanvas" width="400" height="220" style="max-width:100%;border-radius:8px;"></canvas>
+      </div>
+      <div class="formula">n₁ sin θ₁ = n₂ sin θ₂ (กฎของสเนลล์)</div>
+      <p style="margin-top:10px;">ตัวอย่าง: ดินสอดูโค้งในน้ำ, เลนส์แว่นตา, ปรากฏการณ์ลวงตา (mirage)</p>
+    </div>
+  </div>
+
+  <div id="prop-absorb" class="prop-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="prop-absorb-h2">⚫ การดูดกลืนแสง (Absorption)</h2>
+      <p>วัตถุ<span class="highlight"> ดูดกลืนพลังงานแสง</span>และเปลี่ยนเป็นความร้อน วัตถุสีดำดูดกลืนแสงได้มากที่สุด สีขาวสะท้อนมากที่สุด</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;">
+        <div style="background:#1a1a1a;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:1.5rem;">⚫</div><div style="font-size:0.8rem;color:#aaa;margin-top:4px;">ดำ<br>ดูดกลืน 97%</div></div>
+        <div style="background:#2a2a4a;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:1.5rem;">🔵</div><div style="font-size:0.8rem;color:#aaa;margin-top:4px;">น้ำเงิน<br>ดูดกลืน 70%</div></div>
+        <div style="background:#4a2a2a;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:1.5rem;">🔴</div><div style="font-size:0.8rem;color:#aaa;margin-top:4px;">แดง<br>ดูดกลืน 60%</div></div>
+        <div style="background:#3a3a3a;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:1.5rem;">⚪</div><div style="font-size:0.8rem;color:#aaa;margin-top:4px;">ขาว<br>ดูดกลืน 5%</div></div>
+      </div>
+      <p>นี่คือเหตุผลที่ <span class="highlight">เสื้อสีขาวสวมใส่ในฤดูร้อนแล้วเย็นสบายกว่าเสื้อดำ!</span></p>
+    </div>
+  </div>
+
+  <div id="prop-transmit" class="prop-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="prop-transmit-h2">💡 การส่องผ่านของแสง (Transmission)</h2>
+      <p>แสงสามารถส่องผ่านวัตถุได้ต่างกัน แบ่งเป็น 3 ประเภท</p>
+      <div class="info-row" style="margin-top:14px;">
+        <div class="info-box" style="border:2px solid #00b4d8;">
+          <div style="font-size:2rem;">🪟</div>
+          <div class="unit">โปร่งใส (Transparent)</div>
+          <div class="desc">แสงผ่านได้หมด เห็นภาพชัด<br>เช่น กระจกใส, น้ำ</div>
+        </div>
+        <div class="info-box" style="border:2px solid #f5a623;">
+          <div style="font-size:2rem;">🧊</div>
+          <div class="unit">โปร่งแสง (Translucent)</div>
+          <div class="desc">แสงผ่านได้บางส่วน<br>เช่น กระจกฝ้า, กระดาษไข</div>
+        </div>
+        <div class="info-box" style="border:2px solid #e94560;">
+          <div style="font-size:2rem;">🧱</div>
+          <div class="unit">ทึบแสง (Opaque)</div>
+          <div class="desc">แสงผ่านไม่ได้ เกิดเงา<br>เช่น ไม้, โลหะ, กระดาษ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="prop-diffract" class="prop-tab" style="display:none;">
+    <div class="card">
+      <h2>🌀 การเลี้ยวเบนและการแทรกสอด</h2>
+      <p><span class="highlight">การเลี้ยวเบน (Diffraction)</span> — แสงโค้งงอรอบขอบหรือช่องเปิด เกิดขึ้นเมื่อแสงผ่านช่องที่มีขนาดใกล้เคียงกับความยาวคลื่น</p>
+      <br>
+      <p><span class="highlight">การแทรกสอด (Interference)</span> — เมื่อคลื่นแสงสองชุดมาพบกัน อาจเสริมกัน (สว่าง) หรือหักล้างกัน (มืด)</p>
+      <div class="info-row" style="margin-top:14px;">
+        <div class="info-box"><div style="font-size:2rem;">🌈</div><div class="unit">ฟิล์มสบู่</div><div class="desc">สีจากการแทรกสอด</div></div>
+        <div class="info-box"><div style="font-size:2rem;">💿</div><div class="unit">แผ่น CD/DVD</div><div class="desc">สีรุ้งจากการเลี้ยวเบน</div></div>
+        <div class="info-box"><div style="font-size:2rem;">🦋</div><div class="unit">ปีกผีเสื้อ</div><div class="desc">สีจากโครงสร้างนาโน</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== SPEED ==================== -->
+<section id="sec-speed" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-speed">⚡ ความเร็วแสง</h1>
+  <div class="card">
+    <h2 data-i18n="speed-h2">ความเร็วแสงในสุญญากาศ</h2>
+    <div class="formula" style="font-size:2rem;">c = 299,792,458 m/s</div>
+    <div class="formula" style="margin-top:8px;">≈ 3 × 10⁸ m/s</div>
+    <p style="margin-top:12px;">ความเร็วแสงคือ<span class="highlight"> ขีดจำกัดสูงสุด</span>ของจักรวาล ไม่มีสิ่งใดเดินทางได้เร็วกว่าแสง!</p>
+  </div>
+
+  <div class="card">
+    <h3 data-i18n="speed-comp-h3">🏎️ เปรียบเทียบความเร็ว</h3>
+    <div class="speed-visual">
+      <div class="speed-bar-wrap">
+        <div class="speed-bar-label">แสง</div>
+        <div class="speed-bar" id="sb-light" style="width:0%;background:linear-gradient(90deg,#f5a623,#ff0);"></div>
+        <div class="speed-bar-val">299,792,458 m/s</div>
+      </div>
+      <div class="speed-bar-wrap">
+        <div class="speed-bar-label">เสียง (อากาศ)</div>
+        <div class="speed-bar" id="sb-sound" style="width:0%;background:linear-gradient(90deg,#00b4d8,#0080ff);"></div>
+        <div class="speed-bar-val">343 m/s</div>
+      </div>
+      <div class="speed-bar-wrap">
+        <div class="speed-bar-label">เครื่องบินเจ็ต</div>
+        <div class="speed-bar" id="sb-plane" style="width:0%;background:linear-gradient(90deg,#06d6a0,#00ff80);"></div>
+        <div class="speed-bar-val">~250 m/s</div>
+      </div>
+      <div class="speed-bar-wrap">
+        <div class="speed-bar-label">รถยนต์</div>
+        <div class="speed-bar" id="sb-car" style="width:0%;background:linear-gradient(90deg,#e94560,#ff4080);"></div>
+        <div class="speed-bar-val">~30 m/s</div>
+      </div>
+      <div class="speed-bar-wrap">
+        <div class="speed-bar-label">คน (วิ่ง)</div>
+        <div class="speed-bar" id="sb-human" style="width:0%;background:linear-gradient(90deg,#9900ff,#cc00ff);"></div>
+        <div class="speed-bar-val">~10 m/s</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="animateSpeedBars()" style="margin-top:10px;font-size:0.9rem;padding:9px 20px;" data-i18n="speed-btn">▶️ เริ่มแสดงผล</button>
+  </div>
+
+  <div class="card">
+    <h3>🌌 ระยะทางที่แสงเดินทางใน 1 วินาที</h3>
+    <div class="info-row">
+      <div class="info-box"><div class="big-num">7.5</div><div class="unit">รอบโลก</div><div class="desc">ใน 1 วินาที</div></div>
+      <div class="info-box"><div class="big-num">1.3</div><div class="unit">วินาที</div><div class="desc">แสงจากดวงจันทร์</div></div>
+      <div class="info-box"><div class="big-num">8.3</div><div class="unit">นาที</div><div class="desc">แสงจากดวงอาทิตย์</div></div>
+      <div class="info-box"><div class="big-num">4.2</div><div class="unit">ปี</div><div class="desc">แสงจากดาวใกล้ที่สุด</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>💡 ความเร็วแสงในตัวกลางต่างๆ</h3>
+    <p>แสงเดินทางช้าลงเมื่ออยู่ในตัวกลาง ค่าดัชนีหักเห (n) บอกว่าแสงช้าลงเท่าไหร่</p>
+    <div class="formula">v = c / n</div>
+    <div class="info-row" style="margin-top:10px;">
+      <div class="info-box"><div class="big-num">1.00</div><div class="unit">สุญญากาศ</div><div class="desc">300,000 km/s</div></div>
+      <div class="info-box"><div class="big-num">1.00</div><div class="unit">อากาศ</div><div class="desc">~300,000 km/s</div></div>
+      <div class="info-box"><div class="big-num">1.33</div><div class="unit">น้ำ</div><div class="desc">~225,000 km/s</div></div>
+      <div class="info-box"><div class="big-num">1.50</div><div class="unit">แก้ว</div><div class="desc">~200,000 km/s</div></div>
+      <div class="info-box"><div class="big-num">2.42</div><div class="unit">เพชร</div><div class="desc">~124,000 km/s</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== SPECTRUM ==================== -->
+<section id="sec-spectrum" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-spectrum">🌈 สเปกตรัมแสง</h1>
+
+  <div class="card">
+    <h2 data-i18n="spectrum-em-h2">สเปกตรัมคลื่นแม่เหล็กไฟฟ้า (EM Spectrum)</h2>
+    <p>แสงที่ตามองเห็นเป็นเพียงส่วนเล็กๆ ของคลื่นแม่เหล็กไฟฟ้าทั้งหมด คลิกแต่ละช่วงเพื่อดูข้อมูล</p>
+    <div class="em-scroll" style="margin-top:16px;">
+      <div class="em-bar" id="emBar">
+        <div class="em-seg" style="background:#4a0080;color:#fff;" onclick="showEM('radio')"><div class="em-name">วิทยุ</div><div class="em-wl">&gt;1m</div></div>
+        <div class="em-seg" style="background:#800040;" onclick="showEM('micro')"><div class="em-name">ไมโครเวฟ</div><div class="em-wl">1mm-1m</div></div>
+        <div class="em-seg" style="background:#cc2200;" onclick="showEM('ir')"><div class="em-name">อินฟราเรด</div><div class="em-wl">700nm-1mm</div></div>
+        <div class="em-seg" style="background:linear-gradient(135deg,#ff0000,#ff7700,#ffff00,#00ff00,#0000ff,#8b00ff);color:#fff;font-weight:800;" onclick="showEM('visible')"><div class="em-name">แสงที่มองเห็น</div><div class="em-wl">380-780nm</div></div>
+        <div class="em-seg" style="background:#0044cc;" onclick="showEM('uv')"><div class="em-name">อัลตราไวโอเลต</div><div class="em-wl">10-380nm</div></div>
+        <div class="em-seg" style="background:#002288;" onclick="showEM('xray')"><div class="em-name">รังสีเอกซ์</div><div class="em-wl">0.01-10nm</div></div>
+        <div class="em-seg" style="background:#000066;" onclick="showEM('gamma')"><div class="em-name">รังสีแกมมา</div><div class="em-wl">&lt;0.01nm</div></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:0.75rem;color:#666;margin-top:4px;">← ความยาวคลื่นยาวขึ้น / ความถี่ต่ำลง &nbsp;&nbsp;&nbsp; ความยาวคลื่นสั้นลง / ความถี่สูงขึ้น →</p>
+    <div class="em-info" id="emInfo">👆 คลิกที่ช่วงคลื่นด้านบนเพื่อดูข้อมูล</div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="spectrum-visible-h2">🌈 Visible Spectrum — แสงที่ตามองเห็น</h2>
+    <p>แสงสีขาวจากดวงอาทิตย์ประกอบด้วยสีทั้งหมด เมื่อผ่านปริซึมจะแยกออกเป็น <span class="highlight">7 สี</span></p>
+    <div style="margin:16px 0;">
+      <div id="spectrumBar"><div id="specNeedle" style="left:50%"></div></div>
+      <div class="spec-labels">
+        <span>380nm (ม่วง)</span><span>500nm (เขียว)</span><span>700nm (แดง)</span>
+      </div>
+    </div>
+    <div class="spec-detail" id="specDetail">
+      <p style="color:#888;">👆 คลิกบนแถบสีเพื่อดูข้อมูลสีนั้น</p>
+    </div>
+
+    <div class="rainbow-strip" style="margin-top:20px;">
+      <div style="background:#8b00ff;" onclick="showColor('violet')">ม่วง</div>
+      <div style="background:#4400ff;" onclick="showColor('indigo')">คราม</div>
+      <div style="background:#0000ff;" onclick="showColor('blue')">น้ำเงิน</div>
+      <div style="background:#00aa00;" onclick="showColor('green')">เขียว</div>
+      <div style="background:#ffff00;color:#333;" onclick="showColor('yellow')">เหลือง</div>
+      <div style="background:#ff7700;" onclick="showColor('orange')">ส้ม</div>
+      <div style="background:#ff0000;" onclick="showColor('red')">แดง</div>
+    </div>
+    <div class="color-info-box" id="colorInfoBox"><p style="color:#888;">👆 คลิกที่สีเพื่อดูข้อมูล</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== WAVELENGTH & FREQUENCY ==================== -->
+<section id="sec-wavefreq" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-wavefreq">📊 ความยาวคลื่น & ความถี่</h1>
+  <div class="card">
+    <h2 data-i18n="wavefreq-h2">ความสัมพันธ์ระหว่างความยาวคลื่นและความถี่</h2>
+    <div class="formula">c = λ × f</div>
+    <div class="info-row" style="margin-top:12px;">
+      <div class="info-box"><div style="font-size:1.8rem;">🔵 c</div><div class="unit">ความเร็วแสง</div><div class="desc">3 × 10⁸ m/s</div></div>
+      <div class="info-box"><div style="font-size:1.8rem;">📏 λ</div><div class="unit">ความยาวคลื่น (lambda)</div><div class="desc">หน่วย: นาโนเมตร (nm)</div></div>
+      <div class="info-box"><div style="font-size:1.8rem;">🔄 f</div><div class="unit">ความถี่ (frequency)</div><div class="desc">หน่วย: เฮิรตซ์ (Hz)</div></div>
+    </div>
+    <p style="margin-top:14px;"><span class="highlight">ความยาวคลื่นมากขึ้น ⟹ ความถี่น้อยลง</span> (สัมพันธ์แบบผกผัน)</p>
+    <p style="margin-top:6px;"><span class="highlight">ความยาวคลื่นน้อยลง ⟹ ความถี่มากขึ้น</span></p>
+  </div>
+
+  <div class="card">
+    <h3>🎛️ เครื่องคำนวณคลื่นแสง</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        <label style="color:#aaa;font-size:0.85rem;display:block;margin-bottom:6px;">ความยาวคลื่น λ (nm)</label>
+        <input id="calcLambda" type="number" value="500" min="380" max="780"
+          style="width:100%;padding:10px;background:#1a1a3e;border:1px solid #444;color:#fff;border-radius:8px;font-size:1rem;font-family:Sarabun,sans-serif;"
+          oninput="calcFromLambda()">
+      </div>
+      <div>
+        <label style="color:#aaa;font-size:0.85rem;display:block;margin-bottom:6px;">ความถี่ f (× 10¹⁴ Hz)</label>
+        <input id="calcFreq" type="number" value="6.00" min="3.8" max="7.9" step="0.01"
+          style="width:100%;padding:10px;background:#1a1a3e;border:1px solid #444;color:#fff;border-radius:8px;font-size:1rem;font-family:Sarabun,sans-serif;"
+          oninput="calcFromFreq()">
+      </div>
+    </div>
+    <div id="calcResult" style="margin-top:14px;background:rgba(0,180,216,0.1);border:1px solid rgba(0,180,216,0.3);border-radius:10px;padding:14px;text-align:center;">
+      <div style="font-size:1.1rem;color:#00b4d8;">ผลการคำนวณ</div>
+      <div id="calcColorSwatch" style="width:50px;height:50px;border-radius:50%;margin:8px auto;border:2px solid rgba(255,255,255,0.3);background:#00c8ff;"></div>
+      <div id="calcColorName" style="font-size:1.2rem;font-weight:700;color:#f5a623;">สีฟ้า-เขียว</div>
+      <div id="calcDetails" style="font-size:0.85rem;color:#aaa;margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📊 ตารางสีและความยาวคลื่น</h3>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="background:rgba(255,255,255,0.08);">
+            <th style="padding:10px;text-align:left;color:#f5a623;">สี</th>
+            <th style="padding:10px;text-align:left;color:#f5a623;">ความยาวคลื่น (nm)</th>
+            <th style="padding:10px;text-align:left;color:#f5a623;">ความถี่ (× 10¹⁴ Hz)</th>
+            <th style="padding:10px;text-align:left;color:#f5a623;">ตัวอย่าง</th>
+          </tr>
+        </thead>
+        <tbody id="colorTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== LAWS ==================== -->
+<section id="sec-laws" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-laws">🌊 สมบัติของคลื่น: สะท้อน หักเห แทรกสอด และเลี้ยวเบน</h1>
+  <div class="tab-row">
+    <button class="tab active" onclick="showLawTab('refl')" data-i18n="tab-refl">🪞 การสะท้อน</button>
+    <button class="tab" onclick="showLawTab('refr')" data-i18n="tab-refr">💧 การหักเห</button>
+    <button class="tab" onclick="showLawTab('total')" data-i18n="tab-total">💎 การสะท้อนกลับหมด</button>
+    <button class="tab" onclick="showLawTab('interf')" data-i18n="tab-interf">〰️ การแทรกสอด</button>
+    <button class="tab" onclick="showLawTab('diffr')" data-i18n="tab-diffr">🌀 การเลี้ยวเบน</button>
+  </div>
+
+  <div id="law-refl" class="law-tab">
+    <div class="card">
+      <h2 data-i18n="law-refl-h2">🪞 กฎการสะท้อนแสง</h2>
+      <p>1. รังสีตกกระทบ เส้นปกติ และรังสีสะท้อน อยู่ในระนาบเดียวกัน<br>
+         2. <span class="highlight">มุมตกกระทบ = มุมสะท้อน</span></p>
+      <div style="margin:16px 0;text-align:center;">
+        <canvas id="reflectCanvas" width="500" height="260" style="max-width:100%;border-radius:10px;background:#0d0d2b;"></canvas>
+      </div>
+      <div class="law-controls">
+        <label>มุมตกกระทบ: <span id="reflAngleVal">45</span>°</label>
+        <input type="range" id="reflAngle" min="10" max="80" value="45" oninput="drawReflect()" style="flex:1;accent-color:#e94560;">
+      </div>
+      <div class="formula">θᵢ = θᵣ = <span id="reflFormula">45</span>°</div>
+      <p style="margin-top:10px;">ประเภทการสะท้อน: <span class="badge">การสะท้อนแบบสม่ำเสมอ (Specular)</span> <span class="badge">การสะท้อนแบบกระจาย (Diffuse)</span></p>
+    </div>
+  </div>
+
+  <div id="law-refr" class="law-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="law-refr-h2">💧 กฎการหักเหของแสง (กฎของสเนลล์)</h2>
+      <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+      <div style="margin:16px 0;text-align:center;">
+        <canvas id="refractCanvas" width="500" height="280" style="max-width:100%;border-radius:10px;background:#0d0d2b;"></canvas>
+      </div>
+      <div class="law-controls">
+        <label>มุมตกกระทบ: <span id="refrAngleVal">30</span>°</label>
+        <input type="range" id="refrAngle" min="5" max="75" value="30" oninput="drawRefract()" style="flex:1;accent-color:#00b4d8;">
+        <select id="mediumSelect" onchange="drawRefract()" style="padding:6px;background:#222;color:#fff;border:1px solid #444;border-radius:6px;font-family:Sarabun,sans-serif;">
+          <option value="1.33">น้ำ (n=1.33)</option>
+          <option value="1.50" selected>แก้ว (n=1.50)</option>
+          <option value="2.42">เพชร (n=2.42)</option>
+          <option value="1.0003">อากาศ (n=1.00)</option>
+        </select>
+      </div>
+      <div class="formula" id="snellFormula">1.00 × sin 30° = 1.50 × sin θ₂</div>
+    </div>
+  </div>
+
+  <div id="law-total" class="law-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="law-total-h2">💎 การสะท้อนกลับหมด (Total Internal Reflection)</h2>
+      <p>เมื่อแสงเดินทางจากตัวกลางหนาแน่นกว่าไปยังตัวกลางเบากว่า และมุมตกกระทบ <span class="highlight">&gt; มุมวิกฤต</span> แสงจะสะท้อนกลับหมดภายใน</p>
+      <div class="info-row" style="margin:16px 0;">
+        <div class="info-box"><div style="font-size:2rem;">🔦</div><div class="unit">ใยแก้วนำแสง</div><div class="desc">Fiber Optic — อินเทอร์เน็ตความเร็วสูง</div></div>
+        <div class="info-box"><div style="font-size:2rem;">💎</div><div class="unit">เพชร</div><div class="desc">มุมวิกฤต 24° — เพชรจึงวาวมาก</div></div>
+        <div class="info-box"><div style="font-size:2rem;">🌡️</div><div class="unit">เอนโดสโคป</div><div class="desc">ตรวจภายในร่างกาย</div></div>
+      </div>
+      <div class="formula">sin θc = n₂/n₁</div>
+      <p>สำหรับแก้ว-อากาศ: มุมวิกฤต ≈ 42°, เพชร-อากาศ: มุมวิกฤต ≈ 24°</p>
+    </div>
+  </div>
+
+  <div id="law-interf" class="law-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="law-interf-h2">〰️ การแทรกสอด (Interference)</h2>
+      <p>เมื่อคลื่นแสงสองชุดเดินทางมาพบกัน จะเกิดการ<span class="highlight">รวมกันของคลื่น (Superposition)</span> ได้สองแบบ</p>
+      <div class="info-row" style="margin:18px 0;">
+        <div class="info-box" style="border:2px solid #06d6a0;">
+          <div style="font-size:2.5rem;">✅</div>
+          <div class="unit" style="color:#06d6a0;">การแทรกสอดแบบเสริม</div>
+          <div class="unit" style="color:#aaa;font-size:0.8rem;">(Constructive Interference)</div>
+          <div class="desc">สันคลื่นตรงกัน → รวมแล้ว<strong>สว่างขึ้น</strong><br>แอมพลิจูดรวม = A₁ + A₂</div>
+        </div>
+        <div class="info-box" style="border:2px solid #e94560;">
+          <div style="font-size:2.5rem;">❌</div>
+          <div class="unit" style="color:#e94560;">การแทรกสอดแบบหักล้าง</div>
+          <div class="unit" style="color:#aaa;font-size:0.8rem;">(Destructive Interference)</div>
+          <div class="desc">สันตรงกับท้อง → รวมแล้ว<strong>มืดลง</strong><br>แอมพลิจูดรวม = A₁ − A₂</div>
+        </div>
+      </div>
+      <canvas id="interfCanvas" width="600" height="200" style="max-width:100%;border-radius:10px;background:#0d0d2b;display:block;margin:0 auto;"></canvas>
+      <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;">
+        <div class="ctrl-group" style="flex:1;min-width:200px;">
+          <label style="color:#aaa;font-size:0.85rem;">เฟสคลื่นที่ 2: <span id="phaseVal">0</span>°</label>
+          <input type="range" id="phaseSlider" min="0" max="360" value="0" oninput="drawInterference()" style="width:100%;accent-color:#06d6a0;">
+        </div>
+      </div>
+      <div id="interfResult" style="margin-top:10px;text-align:center;padding:10px;border-radius:8px;font-weight:700;background:rgba(6,214,160,0.15);color:#06d6a0;">
+        เฟสต่างกัน 0° → การแทรกสอดแบบเสริม (สว่างสุด)
+      </div>
+      <div class="info-row" style="margin-top:16px;">
+        <div class="info-box"><div style="font-size:2rem;">🫧</div><div class="unit">ฟิล์มสบู่</div><div class="desc">สีรุ้งจากการแทรกสอดของแสงในฟิล์มบาง</div></div>
+        <div class="info-box"><div style="font-size:2rem;">💿</div><div class="unit">แผ่น CD/DVD</div><div class="desc">สีรุ้งจากการแทรกสอดในร่องละเอียด</div></div>
+        <div class="info-box"><div style="font-size:2rem;">🦋</div><div class="unit">ปีกผีเสื้อ</div><div class="desc">สีสวยงามจากโครงสร้างนาโนที่ทำให้แสงแทรกสอด</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="law-diffr" class="law-tab" style="display:none;">
+    <div class="card">
+      <h2 data-i18n="law-diffr-h2">🌀 การเลี้ยวเบน (Diffraction)</h2>
+      <p>เมื่อคลื่นแสงผ่าน<span class="highlight">ช่องแคบหรือขอบสิ่งกีดขวาง</span> คลื่นจะโค้งงอรอบขอบนั้น เรียกว่า การเลี้ยวเบน</p>
+      <div style="background:#0d0d2b;border-radius:12px;padding:16px;margin:16px 0;text-align:center;">
+        <canvas id="diffrCanvas" width="560" height="220" style="max-width:100%;border-radius:8px;display:block;margin:0 auto;"></canvas>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="ctrl-group" style="flex:1;min-width:200px;">
+          <label style="color:#aaa;font-size:0.85rem;">ขนาดช่อง: <span id="slitVal">3</span> (สัมพัทธ์)</label>
+          <input type="range" id="slitSlider" min="1" max="8" value="3" oninput="drawDiffraction()" style="width:100%;accent-color:#9900ff;">
+        </div>
+      </div>
+      <div class="formula">เลี้ยวเบนมากเมื่อ λ ≈ ขนาดช่อง</div>
+      <div class="info-row" style="margin-top:14px;">
+        <div class="info-box"><div style="font-size:2rem;">🎵</div><div class="unit">เสียงรอบมุม</div><div class="desc">เสียงเลี้ยวเบนได้ดีกว่าแสง เพราะความยาวคลื่นยาวกว่า</div></div>
+        <div class="info-box"><div style="font-size:2rem;">🔬</div><div class="unit">กล้องจุลทรรศน์</div><div class="desc">การเลี้ยวเบนจำกัดความละเอียดสูงสุดของกล้อง</div></div>
+        <div class="info-box"><div style="font-size:2rem;">🌈</div><div class="unit">เกรตติง (Grating)</div><div class="desc">แผ่นที่มีร่องละเอียดมากใช้แยกสีของแสงได้ชัดเจน</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== SUNLIGHT JOURNEY ==================== -->
+<section id="sec-sunlight" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-sunlight">☀️ การเดินทางของแสงจากดวงอาทิตย์มายังโลก</h1>
+
+  <!-- MAIN ANIMATION CANVAS -->
+  <div class="card" style="padding:20px;">
+    <h3 style="margin-bottom:14px;">🚀 จำลองการเดินทางของแสง (ความเร็ว 3×10⁸ m/s)</h3>
+    <canvas id="sunJourneyCanvas" height="220" style="width:100%;border-radius:14px;background:#000010;display:block;cursor:pointer;"></canvas>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+      <button id="sunPlayBtn" onclick="toggleSunAnim()" class="btn-start" style="padding:9px 22px;font-size:0.9rem;">▶ เล่น</button>
+      <button onclick="resetSunAnim()" class="btn-start" style="padding:9px 18px;font-size:0.9rem;background:linear-gradient(135deg,#0f3460,#00b4d8);">↺ รีเซ็ต</button>
+      <div style="flex:1;min-width:200px;">
+        <label style="color:#aaa;font-size:0.82rem;display:block;margin-bottom:4px;">ความเร็วจำลอง</label>
+        <input type="range" id="simSpeed" min="1" max="8" value="4" style="width:100%;accent-color:#f5a623;">
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.78rem;color:#888;">เวลาผ่านไป</div>
+        <div id="sunTimer" style="font-size:1.4rem;font-weight:800;color:#f5a623;font-family:monospace;">0:00.0</div>
+      </div>
+    </div>
+    <!-- PROGRESS BAR -->
+    <div style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#666;margin-bottom:4px;">
+        <span>☀️ ดวงอาทิตย์</span><span id="distLabel" style="color:#00b4d8;">0 ล้านกม.</span><span>🌍 โลก</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border-radius:6px;height:10px;overflow:hidden;">
+        <div id="journeyProg" style="height:100%;width:0%;background:linear-gradient(90deg,#f5a623,#fff176,#fff);border-radius:6px;transition:width .1s;box-shadow:0 0 8px #f5a623;"></div>
+      </div>
+    </div>
+    <!-- MILESTONES -->
+    <div id="milestoneBox" style="margin-top:12px;min-height:40px;background:rgba(0,180,216,0.08);border:1px solid rgba(0,180,216,0.2);border-radius:10px;padding:10px 14px;font-size:0.88rem;color:#00b4d8;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:1.3rem;">🛸</span> กด <strong>▶ เล่น</strong> เพื่อเริ่มการเดินทางของแสงจากดวงอาทิตย์!
+    </div>
+  </div>
+
+  <!-- FACTS ROW -->
+  <div class="info-row">
+    <div class="info-box" style="border:1px solid rgba(245,166,35,0.3);">
+      <div class="big-num" style="font-size:1.5rem;">149.6</div>
+      <div class="unit">ล้านกิโลเมตร</div>
+      <div class="desc">ระยะทางเฉลี่ย<br>โลก–ดวงอาทิตย์</div>
+    </div>
+    <div class="info-box" style="border:1px solid rgba(0,180,216,0.3);">
+      <div class="big-num" style="font-size:1.5rem;">8 นาที</div>
+      <div class="unit">33 วินาที</div>
+      <div class="desc">เวลาที่แสงใช้<br>เดินทางถึงโลก</div>
+    </div>
+    <div class="info-box" style="border:1px solid rgba(6,214,160,0.3);">
+      <div class="big-num" style="font-size:1.5rem;">1 AU</div>
+      <div class="unit">หน่วยดาราศาสตร์</div>
+      <div class="desc">ระยะทาง 1 AU<br>= 149.6 ล้าน กม.</div>
+    </div>
+    <div class="info-box" style="border:1px solid rgba(233,69,96,0.3);">
+      <div class="big-num" style="font-size:1.5rem;">499</div>
+      <div class="unit">วินาที</div>
+      <div class="desc">= 8 นาที 19 วินาที<br>อย่างแม่นยำ</div>
+    </div>
+  </div>
+
+  <!-- JOURNEY STAGES -->
+  <div class="card">
+    <h2>📍 ขั้นตอนการเดินทางของแสง</h2>
+    <div style="position:relative;margin-top:16px;">
+      <!-- Timeline line -->
+      <div style="position:absolute;left:28px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#f5a623,#fff176,#00b4d8,#06d6a0,#e94560);border-radius:2px;"></div>
+      <!-- Steps -->
+      <div class="journey-step" onclick="toggleStep(this)">
+        <div class="step-dot" style="background:#f5a623;">☀️</div>
+        <div class="step-content">
+          <div class="step-title" style="color:#f5a623;">1. กำเนิดแสงที่แกนกลางดวงอาทิตย์</div>
+          <div class="step-detail">แกนกลางดวงอาทิตย์มีอุณหภูมิสูงถึง <strong>15 ล้านองศาเซลเซียส</strong> เกิดปฏิกิริยา <strong>ฟิวชันนิวเคลียร์</strong> ไฮโดรเจนรวมตัวเป็นฮีเลียม ปล่อยพลังงานออกมาในรูปโฟตอน (อนุภาคแสง)</div>
+        </div>
+      </div>
+      <div class="journey-step" onclick="toggleStep(this)" style="margin-top:14px;">
+        <div class="step-dot" style="background:#ff6600;">🌞</div>
+        <div class="step-content">
+          <div class="step-title" style="color:#ff9944;">2. เดินทางภายในดวงอาทิตย์ (~100,000 ปี!)</div>
+          <div class="step-detail">แสงต้องชนกับอนุภาคในดวงอาทิตย์นับไม่ถ้วนก่อนออกมาได้ ใช้เวลา <strong>หลายหมื่นปี</strong> กว่าจะออกสู่ผิวดาว แต่เมื่อออกสู่อวกาศแล้ว เดินทางเพียง 8 นาทีถึงโลก!</div>
+        </div>
+      </div>
+      <div class="journey-step" onclick="toggleStep(this)" style="margin-top:14px;">
+        <div class="step-dot" style="background:#fff176;">✨</div>
+        <div class="step-content">
+          <div class="step-title" style="color:#fff176;">3. ออกจากผิวดวงอาทิตย์ (0 นาที)</div>
+          <div class="step-detail">แสงออกจากชั้นผิวดาว (Photosphere) ที่อุณหภูมิ <strong>5,500°C</strong> เดินทางในรูป <strong>คลื่นแม่เหล็กไฟฟ้า</strong> ทุกความยาวคลื่น ตั้งแต่ UV, แสงที่มองเห็น ไปจนถึงอินฟราเรด</div>
+        </div>
+      </div>
+      <div class="journey-step" onclick="toggleStep(this)" style="margin-top:14px;">
+        <div class="step-dot" style="background:#00b4d8;">🚀</div>
+        <div class="step-content">
+          <div class="step-title" style="color:#00b4d8;">4. เดินทางในอวกาศ (0 – 8 นาที 19 วินาที)</div>
+          <div class="step-detail">แสงเดินทางใน <strong>สุญญากาศอวกาศ</strong> ที่ความเร็ว 299,792,458 m/s ผ่าน ดาวพุธ (3.2 นาที), ดาวศุกร์ (6.0 นาที) ก่อนถึงโลก ระหว่างทางไม่มีอะไรชะลอความเร็วได้</div>
+        </div>
+      </div>
+      <div class="journey-step" onclick="toggleStep(this)" style="margin-top:14px;">
+        <div class="step-dot" style="background:#87ceeb;">🌤️</div>
+        <div class="step-content">
+          <div class="step-title" style="color:#87ceeb;">5. เข้าสู่ชั้นบรรยากาศโลก (~8 นาที 10 วินาที)</div>
+          <div class="step-detail">แสงชะลอความเร็วลงเล็กน้อยเมื่อเข้าชั้นบรรยากาศ <strong>โอโซนกรอง UV อันตราย</strong> ออก แสงสีฟ้ากระเจิง ทำให้ท้องฟ้าดูสีฟ้า แสงที่เหลือเดินทางต่อสู่พื้นผิวโลก</div>
+        </div>
+      </div>
+      <div class="journey-step" onclick="toggleStep(this)" style="margin-top:14px;">
+        <div class="step-dot" style="background:#06d6a0;">🌍</div>
+        <div class="step-content">
+          <div class="step-title" style="color:#06d6a0;">6. ถึงโลก! (8 นาที 19 วินาที)</div>
+          <div class="step-detail">แสงอาทิตย์ที่ถึงพื้นโลกมีพลังงาน <strong>~1,361 วัตต์/ตร.ม.</strong> (Solar Constant) แสงอาทิตย์นี้ขับเคลื่อนวัฏจักรน้ำ การสังเคราะห์แสง สภาพอากาศ และชีวิตทั้งหมดบนโลก!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT SUNLIGHT CONTAINS -->
+  <div class="card">
+    <h2>🌈 แสงอาทิตย์ประกอบด้วยอะไรบ้าง?</h2>
+    <p style="margin-bottom:16px;">แสงอาทิตย์ไม่ได้มีแค่แสงที่มองเห็น แต่ยังมีคลื่นแม่เหล็กไฟฟ้าหลายชนิด</p>
+    <div style="display:flex;border-radius:12px;overflow:hidden;height:54px;margin-bottom:10px;">
+      <div style="flex:0.07;background:#4a0080;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#fff;writing-mode:vertical-rl;text-orientation:mixed;padding:4px;">UV</div>
+      <div id="sunSpecBar" style="flex:1;background:linear-gradient(to right,#380080,#7b00ff,#4400ff,#0000ff,#0080ff,#00c8ff,#00ff80,#80ff00,#ffff00,#ff7700,#ff0000);position:relative;cursor:crosshair;"></div>
+      <div style="flex:0.5;background:linear-gradient(90deg,#cc1100,#550000);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:#faa;padding:4px;">อินฟราเรด (IR)</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;">
+      <div class="info-box" style="border:1px solid rgba(123,0,255,0.4);">
+        <div style="font-size:1.5rem;">🔆</div>
+        <div style="color:#9955ff;font-weight:700;">UV (อัลตราไวโอเลต)</div>
+        <div style="font-size:0.8rem;color:#aaa;margin-top:4px;">~7% ของแสงอาทิตย์<br>ทำให้ผิวไหม้, ฆ่าเชื้อโรค<br>โอโซนกรองส่วนใหญ่ออก</div>
+      </div>
+      <div class="info-box" style="border:1px solid rgba(255,255,0,0.4);">
+        <div style="font-size:1.5rem;">🌈</div>
+        <div style="color:#ffff66;font-weight:700;">แสงที่มองเห็น</div>
+        <div style="font-size:0.8rem;color:#aaa;margin-top:4px;">~44% ของแสงอาทิตย์<br>ความยาวคลื่น 380–780 nm<br>ช่วยให้พืชสังเคราะห์แสง</div>
+      </div>
+      <div class="info-box" style="border:1px solid rgba(255,100,0,0.4);">
+        <div style="font-size:1.5rem;">🌡️</div>
+        <div style="color:#ff9955;font-weight:700;">อินฟราเรด (IR)</div>
+        <div style="font-size:0.8rem;color:#aaa;margin-top:4px;">~49% ของแสงอาทิตย์<br>ให้ความร้อนแก่โลก<br>ทำให้มีอุณหภูมิพอเหมาะ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUN FACTS -->
+  <div class="card">
+    <h2>🤔 ข้อเท็จจริงที่น่าทึ่ง</h2>
+    <div class="daily-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+      <div class="daily-card" style="border-color:rgba(245,166,35,0.3);">
+        <div class="di">⏰</div><h4>แสงที่เราเห็นคือ "อดีต"</h4>
+        <p>แสงที่ตาเราเห็นตอนนี้ออกจากดวงอาทิตย์เมื่อ 8 นาทีที่แล้ว ถ้าดวงอาทิตย์ดับตอนนี้ เราจะไม่รู้เลยอีก 8 นาที!</p>
+      </div>
+      <div class="daily-card" style="border-color:rgba(0,180,216,0.3);">
+        <div class="di">🌑</div><h4>แสงอาทิตย์ถึงดวงจันทร์</h4>
+        <p>แสงเดินทางจากดวงอาทิตย์ถึงดวงจันทร์ใช้เวลาประมาณ <strong>1.3 วินาที</strong> หลังจากนั้นสะท้อนมายังโลกอีก</p>
+      </div>
+      <div class="daily-card" style="border-color:rgba(6,214,160,0.3);">
+        <div class="di">🎯</div><h4>1 โฟตอนใช้เวลา 100,000 ปี</h4>
+        <p>อนุภาคแสง (โฟตอน) ต้องใช้เวลาหลักหมื่นปีกว่าจะออกจากแกนกลางสู่ผิวดวงอาทิตย์ แต่ผ่านอวกาศแค่ 8 นาที!</p>
+      </div>
+      <div class="daily-card" style="border-color:rgba(233,69,96,0.3);">
+        <div class="di">🌐</div><h4>แสงวนโลกได้ 7.5 รอบต่อวินาที</h4>
+        <p>ใน 1 วินาที แสงเดินทางได้ 300,000 กม. เส้นรอบวงโลกยาวประมาณ 40,000 กม. จึงวนได้ 7.5 รอบ</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== DAILY LIFE ==================== -->
+<section id="sec-daily" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-daily">🌍 คลื่นแสงในชีวิตประจำวัน</h1>
+  <div class="daily-grid">
+    <div class="daily-card" style="border-color:rgba(255,165,0,0.3);">
+      <div class="di">🌅</div><h4>รุ้งกินน้ำ</h4>
+      <p>เมื่อแสงอาทิตย์ผ่านละอองน้ำ เกิดการหักเหและสะท้อนภายใน ทำให้แสงแยกออกเป็น 7 สี</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(0,180,216,0.3);">
+      <div class="di">📱</div><h4>หน้าจอโทรศัพท์</h4>
+      <p>จอ LCD/OLED ใช้ LED ปล่อยแสงสามสี (RGB) ผสมกันเป็นสีต่างๆ ตามที่เราเห็น</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(6,214,160,0.3);">
+      <div class="di">🌡️</div><h4>รีโมทคอนโทรล</h4>
+      <p>ใช้แสงอินฟราเรด (IR) ที่ตามองไม่เห็น ส่งสัญญาณไปยังอุปกรณ์ไฟฟ้าต่างๆ</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(233,69,96,0.3);">
+      <div class="di">🔆</div><h4>โซลาร์เซลล์</h4>
+      <p>แปลงพลังงานแสงอาทิตย์เป็นพลังงานไฟฟ้า โดยใช้ผลโฟโตอิเล็กทริก</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(123,0,139,0.5);">
+      <div class="di">🏥</div><h4>รังสีเอกซ์ (X-Ray)</h4>
+      <p>คลื่นแม่เหล็กไฟฟ้าพลังงานสูง ทะลุผ่านเนื้อเยื่ออ่อนได้ ใช้ถ่ายภาพกระดูก</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(245,166,35,0.3);">
+      <div class="di">👓</div><h4>แว่นตา/คอนแทคเลนส์</h4>
+      <p>ใช้การหักเหของแสงผ่านเลนส์นูน/เว้า เพื่อแก้ไขสายตา</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(0,180,216,0.3);">
+      <div class="di">🔦</div><h4>ใยแก้วนำแสง</h4>
+      <p>ส่งข้อมูลด้วยแสง ใช้การสะท้อนกลับหมดภายใน ทำให้อินเทอร์เน็ตเร็วมาก</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(255,150,0,0.3);">
+      <div class="di">☀️</div><h4>ครีมกันแดด</h4>
+      <p>สารเคมีในครีมดูดซับรังสี UV ที่เป็นอันตรายต่อผิวหนัง ปกป้องจากแสงแดด</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(6,214,160,0.3);">
+      <div class="di">🎨</div><h4>สีวัตถุ</h4>
+      <p>วัตถุมีสีต่างๆ เพราะสะท้อนแสงบางสี และดูดกลืนสีที่เหลือ กล้วยสะท้อนแสงเหลืองจึงดูเหลือง</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(233,69,96,0.3);">
+      <div class="di">🎭</div><h4>เลเซอร์</h4>
+      <p>แสงอาพันธ์ (Coherent) มีความยาวคลื่นเดียว ใช้ในการแพทย์ บาร์โค้ด การแสดงแสงสี</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(100,100,255,0.3);">
+      <div class="di">🌈</div><h4>ฟ้าเป็นสีฟ้า</h4>
+      <p>การกระเจิงของแสง (Rayleigh Scattering) — แสงสีฟ้ากระเจิงมากกว่าสีอื่น ทำให้ท้องฟ้าดูสีฟ้า</p>
+    </div>
+    <div class="daily-card" style="border-color:rgba(255,200,0,0.3);">
+      <div class="di">📷</div><h4>กล้องถ่ายรูป</h4>
+      <p>ใช้เลนส์โฟกัสแสงลงบนเซนเซอร์ CCD/CMOS บันทึกความเข้มและสีของแสง</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== QUIZ ==================== -->
+<section id="sec-quiz" class="section">
+<div class="max-w content-wrap">
+  <h1 class="section-title" data-i18n="sec-title-quiz">🎯 แบบทดสอบ</h1>
+  <div class="card" id="quizCard">
+    <div class="quiz-progress"><div class="quiz-prog-fill" id="quizProg" style="width:0%"></div></div>
+    <div id="quizQNum" style="font-size:0.85rem;color:#888;margin-bottom:8px;">คำถามที่ 1 / 12</div>
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-opts" id="quizOpts"></div>
+    <div class="quiz-feedback" id="quizFB"></div>
+    <button class="quiz-next" id="quizNextBtn" onclick="nextQuestion()" data-i18n="quiz-next">ถัดไป ➜</button>
+    <div id="quizScore" class="quiz-score" style="display:none;"></div>
+  </div>
+</div>
+</section>
+
+<script>
+// ===== I18N TRANSLATION SYSTEM =====
+let currentLang = 'th';
+
+const i18n = {
+  th: {
+    'logo':'🔆 คลื่นแสง','nav-home':'🏠 หน้าแรก','nav-wave':'🌊 คลื่นแสง',
+    'nav-props':'✨ คุณสมบัติ','nav-speed':'⚡ ความเร็วแสง','nav-spectrum':'🌈 สเปกตรัม',
+    'nav-wavefreq':'📊 ความยาว/ความถี่','nav-laws':'🌊 สมบัติของคลื่น','nav-sunlight':'☀️ แสงอาทิตย์',
+    'nav-daily':'🌍 ชีวิตประจำวัน','nav-quiz':'🎯 แบบทดสอบ',
+    'hero-title':'คลื่นแสง<br>Light Waves','hero-sub':'สื่อการสอนวิทยาศาสตร์ ชั้น ป.5 | Interactive Learning',
+    'btn-start':'เริ่มเรียนเลย! 🚀','btn-quiz':'ทดสอบความรู้ 🎯',
+    'topic-wave':'คลื่นแสงคืออะไร','topic-props':'คุณสมบัติของแสง','topic-speed':'ความเร็วแสง',
+    'topic-spectrum':'สเปกตรัมแสง','topic-wavefreq':'ความยาว & ความถี่','topic-laws':'สมบัติของคลื่น',
+    'topic-sunlight':'แสงจากดวงอาทิตย์','topic-daily':'แสงรอบตัวเรา','topic-quiz':'แบบทดสอบ',
+    'sec-title-wave':'🌊 คลื่นแสงคืออะไร?',
+    'wave-h2':'แสงคือคลื่นแม่เหล็กไฟฟ้า',
+    'wave-p1':'แสงเป็น<span class="highlight"> คลื่นแม่เหล็กไฟฟ้า (Electromagnetic Wave)</span> ที่สามารถเดินทางได้ในสุญญากาศ ไม่ต้องอาศัยตัวกลาง ประกอบด้วยสนามไฟฟ้าและสนามแม่เหล็กที่สั่นตั้งฉากกัน',
+    'wave-p2':'แสงที่ตามองเห็นได้ (Visible Light) มีความยาวคลื่น <span class="highlight">380–780 นาโนเมตร</span> เป็นเพียงส่วนเล็กๆ ของสเปกตรัมคลื่นแม่เหล็กไฟฟ้าทั้งหมด',
+    'wave-sim-h3':'🎛️ จำลองคลื่นแสง — ปรับค่าได้เลย!',
+    'sec-title-props':'✨ คุณสมบัติของแสง',
+    'tab-reflect':'🪞 การสะท้อน','tab-refract':'💧 การหักเห','tab-absorb':'⚫ การดูดกลืน',
+    'tab-transmit':'💡 การส่องผ่าน','tab-diffract':'🌀 การเลี้ยวเบน',
+    'prop-reflect-h2':'🪞 การสะท้อนของแสง (Reflection)',
+    'prop-refract-h2':'💧 การหักเหของแสง (Refraction)',
+    'prop-absorb-h2':'⚫ การดูดกลืนแสง (Absorption)',
+    'prop-transmit-h2':'💡 การส่องผ่านของแสง (Transmission)',
+    'prop-diffract-h2':'🌀 การเลี้ยวเบนและการแทรกสอด',
+    'sec-title-speed':'⚡ ความเร็วแสง','speed-h2':'ความเร็วแสงในสุญญากาศ',
+    'speed-comp-h3':'🏎️ เปรียบเทียบความเร็ว','speed-btn':'▶️ เริ่มแสดงผล',
+    'sec-title-spectrum':'🌈 สเปกตรัมแสง',
+    'spectrum-em-h2':'สเปกตรัมคลื่นแม่เหล็กไฟฟ้า (EM Spectrum)',
+    'spectrum-visible-h2':'🌈 Visible Spectrum — แสงที่ตามองเห็น',
+    'sec-title-wavefreq':'📊 ความยาวคลื่น & ความถี่',
+    'wavefreq-h2':'ความสัมพันธ์ระหว่างความยาวคลื่นและความถี่',
+    'sec-title-laws':'🌊 สมบัติของคลื่น: สะท้อน หักเห แทรกสอด และเลี้ยวเบน',
+    'tab-refl':'🪞 การสะท้อน','tab-refr':'💧 การหักเห','tab-total':'💎 การสะท้อนกลับหมด',
+    'tab-interf':'〰️ การแทรกสอด','tab-diffr':'🌀 การเลี้ยวเบน',
+    'law-refl-h2':'🪞 กฎการสะท้อนแสง','law-refr-h2':'💧 กฎการหักเหของแสง (กฎของสเนลล์)',
+    'law-total-h2':'💎 การสะท้อนกลับหมด (Total Internal Reflection)',
+    'law-interf-h2':'〰️ การแทรกสอด (Interference)','law-diffr-h2':'🌀 การเลี้ยวเบน (Diffraction)',
+    'sec-title-sunlight':'☀️ การเดินทางของแสงจากดวงอาทิตย์มายังโลก',
+    'sec-title-daily':'🌍 คลื่นแสงในชีวิตประจำวัน',
+    'sec-title-quiz':'🎯 แบบทดสอบ','quiz-restart':'🔄 ทำใหม่อีกครั้ง','quiz-next':'ถัดไป ➜',
+  },
+  en: {
+    'logo':'🔆 Light Waves','nav-home':'🏠 Home','nav-wave':'🌊 Light Waves',
+    'nav-props':'✨ Properties','nav-speed':'⚡ Speed of Light','nav-spectrum':'🌈 Spectrum',
+    'nav-wavefreq':'📊 Wavelength/Freq','nav-laws':'🌊 Wave Properties','nav-sunlight':'☀️ Sunlight',
+    'nav-daily':'🌍 Daily Life','nav-quiz':'🎯 Quiz',
+    'hero-title':'Light Waves<br><span style="font-size:0.65em">คลื่นแสง</span>',
+    'hero-sub':'Grade 5 Science | Interactive Learning',
+    'btn-start':'Start Learning! 🚀','btn-quiz':'Take a Quiz 🎯',
+    'topic-wave':'What is Light?','topic-props':'Properties of Light','topic-speed':'Speed of Light',
+    'topic-spectrum':'Light Spectrum','topic-wavefreq':'Wavelength & Freq','topic-laws':'Wave Properties',
+    'topic-sunlight':'Sunlight Journey','topic-daily':'Light Around Us','topic-quiz':'Quiz',
+    'sec-title-wave':'🌊 What is Light?',
+    'wave-h2':'Light is an Electromagnetic Wave',
+    'wave-p1':'Light is an <span class="highlight">Electromagnetic Wave</span> that can travel through a vacuum without needing a medium. It consists of oscillating electric and magnetic fields perpendicular to each other.',
+    'wave-p2':'Visible Light has a wavelength of <span class="highlight">380–780 nanometers</span> — just a tiny portion of the entire electromagnetic spectrum.',
+    'wave-sim-h3':'🎛️ Simulate Light Waves — Adjust Values!',
+    'sec-title-props':'✨ Properties of Light',
+    'tab-reflect':'🪞 Reflection','tab-refract':'💧 Refraction','tab-absorb':'⚫ Absorption',
+    'tab-transmit':'💡 Transmission','tab-diffract':'🌀 Diffraction',
+    'prop-reflect-h2':'🪞 Reflection of Light',
+    'prop-refract-h2':'💧 Refraction of Light',
+    'prop-absorb-h2':'⚫ Absorption of Light',
+    'prop-transmit-h2':'💡 Transmission of Light',
+    'prop-diffract-h2':'🌀 Diffraction and Interference',
+    'sec-title-speed':'⚡ Speed of Light','speed-h2':'Speed of Light in Vacuum',
+    'speed-comp-h3':'🏎️ Speed Comparison','speed-btn':'▶️ Animate',
+    'sec-title-spectrum':'🌈 Light Spectrum',
+    'spectrum-em-h2':'Electromagnetic Spectrum (EM Spectrum)',
+    'spectrum-visible-h2':'🌈 Visible Spectrum',
+    'sec-title-wavefreq':'📊 Wavelength & Frequency',
+    'wavefreq-h2':'Relationship Between Wavelength and Frequency',
+    'sec-title-laws':'🌊 Wave Properties: Reflection, Refraction, Interference & Diffraction',
+    'tab-refl':'🪞 Reflection','tab-refr':'💧 Refraction','tab-total':'💎 Total Internal Reflection',
+    'tab-interf':'〰️ Interference','tab-diffr':'🌀 Diffraction',
+    'law-refl-h2':'🪞 Law of Reflection',
+    'law-refr-h2':'💧 Law of Refraction (Snell\'s Law)',
+    'law-total-h2':'💎 Total Internal Reflection',
+    'law-interf-h2':'〰️ Interference','law-diffr-h2':'🌀 Diffraction',
+    'sec-title-sunlight':'☀️ Journey of Light from the Sun to Earth',
+    'sec-title-daily':'🌍 Light Waves in Daily Life',
+    'sec-title-quiz':'🎯 Quiz','quiz-restart':'🔄 Try Again','quiz-next':'Next ➜',
+  }
+};
+
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = i18n[currentLang][key];
+    if (val !== undefined) el.innerHTML = val;
+  });
+  document.getElementById('langToggleBtn').innerHTML = currentLang === 'th' ? '🌐 EN' : '🌐 ไทย';
+  document.documentElement.lang = currentLang;
+  // re-render quiz if active
+  const quizSec = document.getElementById('sec-quiz');
+  if (quizSec && quizSec.classList.contains('active')) showQuestion();
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'th' ? 'en' : 'th';
+  applyLang();
+}
+
+// ===== ENGLISH QUIZ QUESTIONS =====
+const questionsEN = [
+  {q:'What type of wave is light?',opts:['Mechanical wave','Electromagnetic wave','Sound wave','Water wave'],ans:1,exp:'Light is an Electromagnetic Wave that can travel through a vacuum without needing a medium.'},
+  {q:'What is the approximate speed of light in vacuum?',opts:['3×10⁶ m/s','3×10⁷ m/s','3×10⁸ m/s','3×10⁹ m/s'],ans:2,exp:'The speed of light in vacuum, c ≈ 3×10⁸ m/s, or about 300,000 kilometers per second.'},
+  {q:'Which color in the visible spectrum has the shortest wavelength?',opts:['Red','Green','Blue','Violet'],ans:3,exp:'Violet has the shortest wavelength (~380–450 nm) and therefore the highest frequency and energy in visible light.'},
+  {q:'What does the law of reflection state?',opts:['Angle of incidence > angle of reflection','Angle of incidence = angle of reflection','Angle of incidence < angle of reflection','Angle of incidence + angle of reflection = 90°'],ans:1,exp:'The law of reflection: the angle of incidence (θᵢ) always equals the angle of reflection (θᵣ).'},
+  {q:'Why does a pencil appear bent when placed in water?',opts:['Reflection of light','Absorption of light','Refraction of light','Diffraction of light'],ans:2,exp:'Refraction of light occurs when light passes from one medium to another, changing direction due to a change in speed.'},
+  {q:'What does a white object do with light?',opts:['Absorbs all colors','Reflects all colors','Transmits all colors','Absorbs white light'],ans:1,exp:'A white object reflects all colors of light back to our eyes, which is why it appears white.'},
+  {q:'How long does sunlight take to reach Earth?',opts:['1.3 seconds','8.3 minutes','8.3 hours','8.3 days'],ans:1,exp:'The Sun is about 150 million km away. At 3×10⁸ m/s, light takes approximately 8.3 minutes (499 seconds) to reach Earth.'},
+  {q:'Which formula relates the speed of light, wavelength, and frequency?',opts:['c = λ/f','c = λ × f','c = f/λ','c = λ + f'],ans:1,exp:'c = λ × f, where c is the speed of light, λ (lambda) is wavelength, and f is frequency.'},
+  {q:'Total Internal Reflection is the principle behind which technology?',opts:['Curved mirrors','Fiber optic cables','Sunscreen','Telescopes'],ans:1,exp:'Fiber optic cables use total internal reflection to carry data as light signals at very high speeds.'},
+  {q:'Why is the sky blue?',opts:['Blue light is absorbed most','Blue light scatters more than other colors','The sun emits only blue light','The atmosphere absorbs other colors'],ans:1,exp:'Rayleigh scattering causes shorter blue wavelengths to scatter much more than other colors, making the sky appear blue.'},
+  {q:'What causes a rainbow?',opts:['Reflection of light in the air','Refraction and reflection of light in water droplets','Absorption of light by clouds','Diffraction of light through air'],ans:1,exp:'A rainbow forms when sunlight refracts upon entering a water droplet, reflects inside, and refracts again when exiting, separating into 7 colors.'},
+  {q:'What type of light is used in remote controls?',opts:['Ultraviolet (UV)','Infrared (IR)','Visible light','X-rays'],ans:1,exp:'Remote controls use infrared (IR) light with a wavelength of 700nm–1mm, which is invisible to the human eye.'}
+];
+
+// ===== PARTICLES =====
+(function(){
+  const p = document.getElementById('particles');
+  const colors = ['#f5a623','#e94560','#00b4d8','#06d6a0','#9900ff','#ffffff'];
+  for(let i=0;i<25;i++){
+    const d = document.createElement('div');
+    d.className = 'particle';
+    const s = Math.random()*6+3;
+    d.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*20+15}s;
+      animation-delay:${Math.random()*15}s;`;
+    p.appendChild(d);
+  }
+})();
+
+// ===== SECTION NAVIGATION =====
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b=>{ if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('active'); });
+  window.scrollTo(0,0);
+  if(id==='wave') { setTimeout(()=>{ initWaveCanvas(); drawWave(); },100); }
+  if(id==='laws') { setTimeout(()=>{ drawReflect(); drawRefract(); },100); }
+  if(id==='props') { setTimeout(()=>{ drawReflectDemo(); drawRefractDemo(); },100); }
+  if(id==='speed') { setTimeout(animateSpeedBars,300); }
+  if(id==='sunlight') { setTimeout(initSunCanvas,100); }
+  if(id==='quiz') initQuiz();
+  if(id==='wavefreq') { buildColorTable(); calcFromLambda(); }
+}
+
+// ===== WAVE CANVAS =====
+let waveAnim, wavePhase=0;
+function initWaveCanvas(){
+  const c = document.getElementById('waveCanvas');
+  if(!c) return;
+  c.width = c.offsetWidth || 700;
+  c.height = 160;
+}
+function updateWave(){
+  const f = document.getElementById('freqSlider').value;
+  const a = document.getElementById('ampSlider').value;
+  document.getElementById('freqVal').textContent = f;
+  document.getElementById('ampVal').textContent = a;
+  document.getElementById('wFreq').textContent = f;
+  document.getElementById('wAmp').textContent = a;
+  const wl = Math.round((700/f));
+  document.getElementById('wLen').textContent = wl;
+}
+function drawWave(){
+  const c = document.getElementById('waveCanvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const freq = parseFloat(document.getElementById('freqSlider').value);
+  const amp = parseFloat(document.getElementById('ampSlider').value);
+  const color = document.getElementById('colorSelect').value;
+  ctx.clearRect(0,0,w,h);
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,0.05)';
+  ctx.lineWidth=1;
+  for(let x=0;x<w;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  // center line
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+  // wave
+  ctx.strokeStyle=color; ctx.lineWidth=3;
+  ctx.shadowBlur=12; ctx.shadowColor=color;
+  ctx.beginPath();
+  for(let x=0;x<=w;x++){
+    const y = h/2 + amp*Math.sin((x/w)*freq*Math.PI*2 + wavePhase);
+    x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.stroke(); ctx.shadowBlur=0;
+  // labels
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='11px Sarabun';
+  ctx.fillText('แอมพลิจูด (A)', 8, h/2-amp-6);
+  const wl = w/freq;
+  ctx.fillText('← λ →', w/2-20, h-8);
+  // arrows for amplitude
+  ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(4,h/2); ctx.lineTo(4,h/2-amp); ctx.stroke();
+  wavePhase += 0.04;
+  waveAnim = requestAnimationFrame(drawWave);
+  updateWave();
+}
+
+// ===== PROP TABS =====
+function showPropTab(id){
+  document.querySelectorAll('.prop-tab').forEach(t=>t.style.display='none');
+  document.getElementById('prop-'+id).style.display='block';
+  document.querySelectorAll('#sec-props .tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  if(id==='reflect') drawReflectDemo();
+  if(id==='refract') drawRefractDemo();
+}
+
+function drawReflectDemo(){
+  const c = document.getElementById('reflectDemoCanvas');
+  if(!c) return;
+  const ctx=c.getContext('2d'), w=400, h=200;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0d0d2b'; ctx.fillRect(0,0,w,h);
+  // mirror
+  ctx.strokeStyle='#aaa'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+  // normal
+  ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(w/2,h/2); ctx.lineTo(w/2,10); ctx.stroke();
+  ctx.setLineDash([]);
+  // incident ray
+  const ang=45*Math.PI/180;
+  const len=90;
+  ctx.strokeStyle='#f5a623'; ctx.lineWidth=3;
+  ctx.shadowBlur=8; ctx.shadowColor='#f5a623';
+  ctx.beginPath(); ctx.moveTo(w/2-len*Math.sin(ang), h/2-len*Math.cos(ang));
+  ctx.lineTo(w/2,h/2); ctx.stroke();
+  // reflected
+  ctx.strokeStyle='#00b4d8';
+  ctx.shadowColor='#00b4d8';
+  ctx.beginPath(); ctx.moveTo(w/2,h/2);
+  ctx.lineTo(w/2+len*Math.sin(ang), h/2-len*Math.cos(ang)); ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#f5a623'; ctx.font='bold 13px Sarabun';
+  ctx.fillText('θᵢ = 45°',w/2-75,h/2-30);
+  ctx.fillStyle='#00b4d8';
+  ctx.fillText('θᵣ = 45°',w/2+25,h/2-30);
+  ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='12px Sarabun';
+  ctx.fillText('กระจก',w/2+120,h/2+16);
+}
+
+function drawRefractDemo(){
+  const c = document.getElementById('refractDemoCanvas');
+  if(!c) return;
+  const ctx=c.getContext('2d'), w=400, h=220;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0d0d2b'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='rgba(0,100,200,0.15)'; ctx.fillRect(0,h/2,w,h/2);
+  ctx.strokeStyle='rgba(0,180,216,0.5)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+  const ang1=40*Math.PI/180, n1=1.0, n2=1.33;
+  const ang2=Math.asin(n1*Math.sin(ang1)/n2);
+  const len=80;
+  ctx.setLineDash([5,5]); ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(w/2,10); ctx.lineTo(w/2,h-10); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='#f5a623'; ctx.lineWidth=3; ctx.shadowBlur=8; ctx.shadowColor='#f5a623';
+  ctx.beginPath(); ctx.moveTo(w/2-len*Math.sin(ang1),h/2-len*Math.cos(ang1));
+  ctx.lineTo(w/2,h/2); ctx.stroke();
+  ctx.strokeStyle='#00ff88'; ctx.shadowColor='#00ff88';
+  ctx.beginPath(); ctx.moveTo(w/2,h/2);
+  ctx.lineTo(w/2+len*Math.sin(ang2)*1.5,h/2+len*Math.cos(ang2)*1.5); ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='12px Sarabun';
+  ctx.fillText('อากาศ (n=1.00)',10,h/2-8);
+  ctx.fillText('น้ำ (n=1.33)',10,h/2+18);
+  ctx.fillStyle='#f5a623'; ctx.font='bold 13px Sarabun';
+  ctx.fillText('θ₁=40°',w/2-65,h/2-20);
+  ctx.fillStyle='#00ff88';
+  ctx.fillText('θ₂≈29°',w/2+12,h/2+35);
+}
+
+// ===== EM SPECTRUM =====
+const emData = {
+  radio:{icon:'📻',name:'คลื่นวิทยุ',wl:'มากกว่า 1 เมตร',use:'วิทยุ FM/AM, โทรทัศน์, WiFi, โทรศัพท์มือถือ',energy:'พลังงานต่ำมาก'},
+  micro:{icon:'🍕',name:'ไมโครเวฟ',wl:'1 มิลลิเมตร – 1 เมตร',use:'เตาไมโครเวฟ, เรดาร์, GPS, Bluetooth',energy:'พลังงานต่ำ'},
+  ir:{icon:'🌡️',name:'อินฟราเรด (IR)',wl:'700 นาโนเมตร – 1 มิลลิเมตร',use:'รีโมทคอนโทรล, กล้องถ่ายภาพความร้อน, เซนเซอร์ตรวจจับ',energy:'พลังงานปานกลาง'},
+  visible:{icon:'🌈',name:'แสงที่ตามองเห็น',wl:'380 – 780 นาโนเมตร',use:'การมองเห็น, ถ่ายภาพ, แสงสว่าง, เลเซอร์',energy:'พลังงานปานกลาง'},
+  uv:{icon:'☀️',name:'อัลตราไวโอเลต (UV)',wl:'10 – 380 นาโนเมตร',use:'ฆ่าเชื้อโรค, ครีมกันแดด, แสงแบล็คไลต์',energy:'พลังงานสูง ⚠️ อันตรายต่อผิว'},
+  xray:{icon:'🦴',name:'รังสีเอกซ์',wl:'0.01 – 10 นาโนเมตร',use:'ถ่ายภาพกระดูก, ตรวจความปลอดภัยสนามบิน',energy:'พลังงานสูงมาก ⚠️'},
+  gamma:{icon:'☢️',name:'รังสีแกมมา',wl:'น้อยกว่า 0.01 นาโนเมตร',use:'รักษามะเร็ง, สเตอริไลซ์อาหาร, ฟิสิกส์นิวเคลียร์',energy:'พลังงานสูงที่สุด ☢️'}
+};
+function showEM(type){
+  const d = emData[type];
+  document.getElementById('emInfo').innerHTML =
+    `<strong style="color:#f5a623;font-size:1.1rem;">${d.icon} ${d.name}</strong><br>
+     <span style="color:#00b4d8;">ความยาวคลื่น:</span> ${d.wl}<br>
+     <span style="color:#06d6a0;">การใช้งาน:</span> ${d.use}<br>
+     <span style="color:#e94560;">พลังงาน:</span> ${d.energy}`;
+}
+
+// ===== SPECTRUM CLICK =====
+document.getElementById('spectrumBar').addEventListener('click', function(e){
+  const rect = this.getBoundingClientRect();
+  const pct = (e.clientX - rect.left)/rect.width;
+  document.getElementById('specNeedle').style.left = (pct*100)+'%';
+  const nm = Math.round(380 + pct*400);
+  const info = getColorInfo(nm);
+  document.getElementById('specDetail').innerHTML =
+    `<div class="color-swatch" style="background:${info.hex};"></div>
+     <div style="font-size:1.1rem;font-weight:700;color:${info.hex};">${info.name}</div>
+     <div style="font-size:0.85rem;color:#aaa;margin-top:4px;">ความยาวคลื่น: ${nm} nm | ความถี่: ${info.freq}</div>`;
+});
+
+const colorData = {
+  violet:{name:'สีม่วง (Violet)',wl:'380–450',hex:'#8b00ff',freq:'6.7–7.9 × 10¹⁴ Hz',wn:'380-450',example:'ดอกลาเวนเดอร์, ไวโอเลต'},
+  indigo:{name:'สีคราม (Indigo)',wl:'450–485',hex:'#4b0082',freq:'6.2–6.7 × 10¹⁴ Hz',wn:'450-485',example:'ผ้าย้อมสีคราม'},
+  blue:{name:'สีน้ำเงิน (Blue)',wl:'485–500',hex:'#0000ff',freq:'6.0–6.2 × 10¹⁴ Hz',wn:'485-500',example:'ท้องฟ้า, ทะเล'},
+  green:{name:'สีเขียว (Green)',wl:'500–565',hex:'#00aa00',freq:'5.3–6.0 × 10¹⁴ Hz',wn:'500-565',example:'ใบไม้, หญ้า'},
+  yellow:{name:'สีเหลือง (Yellow)',wl:'565–590',hex:'#ffff00',freq:'5.1–5.3 × 10¹⁴ Hz',wn:'565-590',example:'กล้วย, ดวงอาทิตย์'},
+  orange:{name:'สีส้ม (Orange)',wl:'590–625',hex:'#ff7700',freq:'4.8–5.1 × 10¹⁴ Hz',wn:'590-625',example:'ส้ม, พระอาทิตย์ตก'},
+  red:{name:'สีแดง (Red)',wl:'625–780',hex:'#ff0000',freq:'3.8–4.8 × 10¹⁴ Hz',wn:'625-780',example:'เลือด, ผลสตรอเบอร์รี่'}
+};
+function showColor(c){
+  const d = colorData[c];
+  document.getElementById('colorInfoBox').innerHTML =
+    `<strong style="color:${d.hex};font-size:1.1rem;">${d.name}</strong><br>
+     <span style="color:#aaa;">ความยาวคลื่น: ${d.wl} nm | ความถี่: ${d.freq}</span><br>
+     <span style="color:#06d6a0;">ตัวอย่าง: ${d.example}</span>`;
+}
+function getColorInfo(nm){
+  if(nm<450) return {name:'สีม่วง',hex:'#8b00ff',freq:'~7.× 10¹⁴ Hz'};
+  if(nm<485) return {name:'สีคราม',hex:'#4b0082',freq:'~6.5 × 10¹⁴ Hz'};
+  if(nm<500) return {name:'สีน้ำเงิน',hex:'#0000ff',freq:'~6.1 × 10¹⁴ Hz'};
+  if(nm<565) return {name:'สีเขียว',hex:'#00aa00',freq:'~5.5 × 10¹⁴ Hz'};
+  if(nm<590) return {name:'สีเหลือง',hex:'#ffff00',freq:'~5.2 × 10¹⁴ Hz'};
+  if(nm<625) return {name:'สีส้ม',hex:'#ff7700',freq:'~5.0 × 10¹⁴ Hz'};
+  return {name:'สีแดง',hex:'#ff0000',freq:'~4.3 × 10¹⁴ Hz'};
+}
+
+// ===== WAVELENGTH CALC =====
+function nmToHex(nm){
+  let r=0,g=0,b=0;
+  if(nm>=380&&nm<440){r=(440-nm)/(440-380);b=1;}
+  else if(nm<490){g=(nm-440)/(490-440);b=1;}
+  else if(nm<510){g=1;b=(510-nm)/(510-490);}
+  else if(nm<580){r=(nm-510)/(580-510);g=1;}
+  else if(nm<645){r=1;g=(645-nm)/(645-580);}
+  else{r=1;}
+  const toHex=v=>Math.round(v*255).toString(16).padStart(2,'0');
+  return '#'+toHex(r)+toHex(g)+toHex(b);
+}
+function nmToName(nm){
+  if(nm<450) return 'สีม่วง (Violet)';
+  if(nm<485) return 'สีคราม (Indigo)';
+  if(nm<500) return 'สีน้ำเงิน (Blue)';
+  if(nm<565) return 'สีเขียว (Green)';
+  if(nm<590) return 'สีเหลือง (Yellow)';
+  if(nm<625) return 'สีส้ม (Orange)';
+  return 'สีแดง (Red)';
+}
+function calcFromLambda(){
+  const lam = parseFloat(document.getElementById('calcLambda').value)||500;
+  const c = 3e8, lamM = lam*1e-9;
+  const f = (c/lamM/1e14).toFixed(2);
+  document.getElementById('calcFreq').value = f;
+  updateCalcResult(lam, parseFloat(f));
+}
+function calcFromFreq(){
+  const f = parseFloat(document.getElementById('calcFreq').value)||6;
+  const c = 3e8;
+  const lam = Math.round(c/(f*1e14)*1e9);
+  document.getElementById('calcLambda').value = lam;
+  updateCalcResult(lam, f);
+}
+function updateCalcResult(lam, f){
+  const hex = nmToHex(lam);
+  const name = nmToName(lam);
+  document.getElementById('calcColorSwatch').style.background = hex;
+  document.getElementById('calcColorName').textContent = name;
+  document.getElementById('calcDetails').textContent =
+    `λ = ${lam} nm | f = ${f} × 10¹⁴ Hz | พลังงาน E ∝ f`;
+}
+function buildColorTable(){
+  const rows=[
+    ['🔴 แดง','625–780','3.8–4.8','ดอกกุหลาบ, แอปเปิ้ล','#ff3300'],
+    ['🟠 ส้ม','590–625','4.8–5.1','ส้ม, พระอาทิตย์ตก','#ff7700'],
+    ['🟡 เหลือง','565–590','5.1–5.3','กล้วย, ทานตะวัน','#ffee00'],
+    ['🟢 เขียว','500–565','5.3–6.0','ใบไม้, หญ้า','#00cc00'],
+    ['🔵 น้ำเงิน','485–500','6.0–6.2','ท้องฟ้า, ทะเล','#0044ff'],
+    ['🔵 คราม','450–485','6.2–6.7','ผ้าย้อมคราม','#4b0082'],
+    ['🟣 ม่วง','380–450','6.7–7.9','ลาเวนเดอร์, ม่วงเข้ม','#8b00ff'],
+  ];
+  const tbody = document.getElementById('colorTable');
+  tbody.innerHTML = rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+    <td style="padding:9px;"><span style="background:${r[4]};display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle;"></span>${r[0]}</td>
+    <td style="padding:9px;color:#00b4d8;">${r[1]}</td>
+    <td style="padding:9px;color:#f5a623;">${r[2]}</td>
+    <td style="padding:9px;color:#aaa;font-size:0.85rem;">${r[3]}</td>
+  </tr>`).join('');
+}
+
+// ===== SPEED BARS =====
+function animateSpeedBars(){
+  const bars = [
+    {id:'sb-light',w:99.999},
+    {id:'sb-sound',w:0.012},
+    {id:'sb-plane',w:0.009},
+    {id:'sb-car',w:0.001},
+    {id:'sb-human',w:0.0003}
+  ];
+  bars.forEach(b=>{
+    document.getElementById(b.id).style.width='0%';
+    setTimeout(()=>{ document.getElementById(b.id).style.width=Math.max(b.w,0.3)+'%'; },200);
+  });
+}
+
+// ===== LAW TABS =====
+function showLawTab(id){
+  document.querySelectorAll('.law-tab').forEach(t=>t.style.display='none');
+  document.getElementById('law-'+id).style.display='block';
+  document.querySelectorAll('#sec-laws .tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  setTimeout(()=>{
+    if(id==='refl') drawReflect();
+    if(id==='refr') drawRefract();
+    if(id==='interf') drawInterference();
+    if(id==='diffr') drawDiffraction();
+  },50);
+}
+
+// ===== REFLECT CANVAS =====
+function drawReflect(){
+  const ang = parseFloat(document.getElementById('reflAngle').value);
+  document.getElementById('reflAngleVal').textContent = ang;
+  document.getElementById('reflFormula').textContent = ang;
+  const c = document.getElementById('reflectCanvas');
+  if(!c) return;
+  const ctx=c.getContext('2d'), w=c.width, h=c.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0d0d2b'; ctx.fillRect(0,0,w,h);
+  const mx=w/2, my=h/2;
+  // surface
+  ctx.strokeStyle='rgba(150,150,200,0.8)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(50,my); ctx.lineTo(w-50,my); ctx.stroke();
+  // normal
+  ctx.setLineDash([6,4]); ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(mx,my-100); ctx.lineTo(mx,my+60); ctx.stroke();
+  ctx.setLineDash([]);
+  const rad=ang*Math.PI/180, len=120;
+  // incident
+  ctx.strokeStyle='#f5a623'; ctx.lineWidth=3; ctx.shadowBlur=10; ctx.shadowColor='#f5a623';
+  ctx.beginPath(); ctx.moveTo(mx-len*Math.sin(rad),my-len*Math.cos(rad)); ctx.lineTo(mx,my); ctx.stroke();
+  // reflected
+  ctx.strokeStyle='#00b4d8'; ctx.shadowColor='#00b4d8';
+  ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx+len*Math.sin(rad),my-len*Math.cos(rad)); ctx.stroke();
+  ctx.shadowBlur=0;
+  // arcs
+  ctx.strokeStyle='rgba(245,166,35,0.5)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(mx,my,40,-(Math.PI/2+rad),-Math.PI/2); ctx.stroke();
+  ctx.strokeStyle='rgba(0,180,216,0.5)';
+  ctx.beginPath(); ctx.arc(mx,my,-Math.PI/2,-Math.PI/2+rad); ctx.stroke();
+  // labels
+  ctx.fillStyle='#f5a623'; ctx.font='bold 14px Sarabun';
+  ctx.fillText(`θᵢ=${ang}°`,mx-85,my-50);
+  ctx.fillStyle='#00b4d8';
+  ctx.fillText(`θᵣ=${ang}°`,mx+30,my-50);
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='13px Sarabun';
+  ctx.fillText('เส้นปกติ (Normal)',mx+8,my-105);
+  ctx.fillText('พื้นผิวสะท้อน',mx+80,my+18);
+  // arrows on rays
+  drawArrow(ctx,mx-len*Math.sin(rad)*0.3,my-len*Math.cos(rad)*0.3,mx,my,'#f5a623');
+  drawArrow(ctx,mx,my,mx+len*Math.sin(rad)*0.7,my-len*Math.cos(rad)*0.7,'#00b4d8');
+}
+function drawArrow(ctx,x1,y1,x2,y2,color){
+  const angle=Math.atan2(y2-y1,x2-x1);
+  const mid=0.6, px=x1+(x2-x1)*mid, py=y1+(y2-y1)*mid;
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(px-8*Math.cos(angle-0.4),py-8*Math.sin(angle-0.4));
+  ctx.lineTo(px,py);
+  ctx.lineTo(px-8*Math.cos(angle+0.4),py-8*Math.sin(angle+0.4));
+  ctx.stroke();
+}
+
+// ===== REFRACT CANVAS =====
+function drawRefract(){
+  const ang1deg = parseFloat(document.getElementById('refrAngle').value);
+  const n2 = parseFloat(document.getElementById('mediumSelect').value);
+  document.getElementById('refrAngleVal').textContent = ang1deg;
+  const c = document.getElementById('refractCanvas');
+  if(!c) return;
+  const ctx=c.getContext('2d'), w=c.width, h=c.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0d0d2b'; ctx.fillRect(0,0,w,h);
+  const int=h/2, mx=w/2;
+  ctx.fillStyle='rgba(0,80,180,0.12)'; ctx.fillRect(0,int,w,h-int);
+  ctx.strokeStyle='rgba(0,180,216,0.5)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(0,int); ctx.lineTo(w,int); ctx.stroke();
+  ctx.setLineDash([5,5]); ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(mx,10); ctx.lineTo(mx,h-10); ctx.stroke();
+  ctx.setLineDash([]);
+  const ang1=ang1deg*Math.PI/180, n1=1.0;
+  let ang2=Math.asin(Math.min(n1*Math.sin(ang1)/n2,1));
+  const len=110;
+  ctx.strokeStyle='#f5a623'; ctx.lineWidth=3; ctx.shadowBlur=10; ctx.shadowColor='#f5a623';
+  ctx.beginPath(); ctx.moveTo(mx-len*Math.sin(ang1),int-len*Math.cos(ang1));
+  ctx.lineTo(mx,int); ctx.stroke();
+  ctx.strokeStyle='#00ff99'; ctx.shadowColor='#00ff99';
+  ctx.beginPath(); ctx.moveTo(mx,int);
+  ctx.lineTo(mx+len*1.1*Math.sin(ang2),int+len*1.1*Math.cos(ang2)); ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='12px Sarabun';
+  ctx.fillText('อากาศ (n₁=1.00)',10,int-10);
+  ctx.fillText(`ตัวกลาง (n₂=${n2})`,10,int+22);
+  ctx.fillStyle='#f5a623'; ctx.font='bold 13px Sarabun';
+  ctx.fillText(`θ₁=${ang1deg}°`,mx-100,int-30);
+  const ang2deg=Math.round(ang2*180/Math.PI);
+  ctx.fillStyle='#00ff99';
+  ctx.fillText(`θ₂=${ang2deg}°`,mx+12,int+45);
+  document.getElementById('snellFormula').textContent =
+    `1.00 × sin${ang1deg}° = ${n2} × sin${ang2deg}°`;
+}
+
+// ===== QUIZ =====
+const questions=[
+  {q:'แสงเป็นคลื่นชนิดใด?',opts:['คลื่นกล','คลื่นแม่เหล็กไฟฟ้า','คลื่นเสียง','คลื่นน้ำ'],ans:1,exp:'แสงเป็นคลื่นแม่เหล็กไฟฟ้า (Electromagnetic Wave) ที่ไม่ต้องอาศัยตัวกลางในการเดินทาง'},
+  {q:'ความเร็วแสงในสุญญากาศมีค่าประมาณเท่าไหร่?',opts:['3×10⁶ m/s','3×10⁷ m/s','3×10⁸ m/s','3×10⁹ m/s'],ans:2,exp:'ความเร็วแสงในสุญญากาศ c ≈ 3×10⁸ m/s หรือประมาณ 300,000 กิโลเมตรต่อวินาที'},
+  {q:'แสงสีใดในสเปกตรัมที่มองเห็นมีความยาวคลื่นสั้นที่สุด?',opts:['แดง','เขียว','น้ำเงิน','ม่วง'],ans:3,exp:'สีม่วง (Violet) มีความยาวคลื่นสั้นที่สุด (~380-450 nm) จึงมีความถี่สูงและพลังงานมากที่สุดในแสงที่มองเห็น'},
+  {q:'กฎการสะท้อนแสงกล่าวว่าอะไร?',opts:['มุมตกกระทบ > มุมสะท้อน','มุมตกกระทบ = มุมสะท้อน','มุมตกกระทบ < มุมสะท้อน','มุมตกกระทบ + มุมสะท้อน = 90°'],ans:1,exp:'กฎการสะท้อนแสง: มุมตกกระทบ (θᵢ) เท่ากับมุมสะท้อน (θᵣ) เสมอ'},
+  {q:'การที่ดินสอดูโค้งงอเมื่อจุ่มในน้ำเป็นเพราะอะไร?',opts:['การสะท้อนของแสง','การดูดกลืนแสง','การหักเหของแสง','การเลี้ยวเบนของแสง'],ans:2,exp:'การหักเหของแสง (Refraction) เกิดขึ้นเมื่อแสงผ่านจากตัวกลางหนึ่งไปอีกตัวกลาง ทำให้ทิศทางเปลี่ยน'},
+  {q:'วัตถุสีขาวมีคุณสมบัติอย่างไรกับแสง?',opts:['ดูดกลืนแสงทุกสี','สะท้อนแสงทุกสี','ส่องผ่านแสงทุกสี','ดูดกลืนแสงสีขาว'],ans:1,exp:'วัตถุสีขาวสะท้อนแสงทุกสีกลับออกมา จึงดูสีขาว วัตถุสีดำดูดกลืนแสงทุกสีจึงดูดำ'},
+  {q:'แสงอาทิตย์ส่องถึงโลกใช้เวลาประมาณเท่าไหร่?',opts:['1.3 วินาที','8.3 นาที','8.3 ชั่วโมง','8.3 วัน'],ans:1,exp:'ระยะทางจากดวงอาทิตย์ถึงโลกประมาณ 150 ล้านกิโลเมตร แสงเดินทางด้วยความเร็ว 3×10⁸ m/s จึงใช้เวลาประมาณ 8.3 นาที'},
+  {q:'สูตรความสัมพันธ์ระหว่างความเร็วแสง ความยาวคลื่น และความถี่คือข้อใด?',opts:['c = λ/f','c = λ × f','c = f/λ','c = λ + f'],ans:1,exp:'c = λ × f โดย c คือความเร็วแสง, λ คือความยาวคลื่น, f คือความถี่'},
+  {q:'การสะท้อนกลับหมด (Total Internal Reflection) มีการประยุกต์ใช้ในสิ่งใด?',opts:['กระจกโค้ง','ใยแก้วนำแสง (Fiber Optic)','ครีมกันแดด','กล้องโทรทรรศน์'],ans:1,exp:'ใยแก้วนำแสง (Fiber Optic) ใช้หลักการสะท้อนกลับหมด ทำให้แสงเดินทางผ่านเส้นใยแก้วได้โดยไม่รั่วออก'},
+  {q:'ท้องฟ้าเป็นสีฟ้าเพราะเหตุใด?',opts:['แสงสีฟ้าดูดซับได้มากที่สุด','การกระเจิงของแสงสีฟ้ามากกว่าสีอื่น','ดวงอาทิตย์ปล่อยแสงสีฟ้า','บรรยากาศดูดซับแสงสีอื่น'],ans:1,exp:'การกระเจิงแบบเรย์ลีห์ (Rayleigh Scattering) ทำให้แสงสีฟ้าที่มีความยาวคลื่นสั้นกระเจิงมากกว่าสีอื่น ท้องฟ้าจึงดูเป็นสีฟ้า'},
+  {q:'รุ้งกินน้ำเกิดจากอะไร?',opts:['การสะท้อนของแสงในอากาศ','การหักเหและสะท้อนของแสงในละอองน้ำ','การดูดกลืนแสงโดยเมฆ','การเลี้ยวเบนของแสงผ่านอากาศ'],ans:1,exp:'รุ้งกินน้ำเกิดจากแสงอาทิตย์หักเหเข้าสู่ละอองน้ำ สะท้อนภายในและหักเหออกมา ทำให้แสงขาวแยกเป็น 7 สี'},
+  {q:'แสงชนิดใดที่ใช้ในรีโมทคอนโทรล?',opts:['แสงอัลตราไวโอเลต (UV)','แสงอินฟราเรด (IR)','แสงที่มองเห็น','รังสีเอกซ์'],ans:1,exp:'รีโมทคอนโทรลใช้แสงอินฟราเรด (IR) ที่มีความยาวคลื่น 700nm–1mm ซึ่งตามองไม่เห็น'}
+];
+let qIdx=0, score=0, answered=false;
+function initQuiz(){
+  qIdx=0; score=0;
+  document.getElementById('quizScore').style.display='none';
+  document.getElementById('quizQNum').style.display='block';
+  document.getElementById('quizQ').style.display='block';
+  document.getElementById('quizOpts').style.display='grid';
+  document.getElementById('quizFB').style.display='block';
+  showQuestion();
+}
+function showQuestion(){
+  const qBank = currentLang === 'en' ? questionsEN : questions;
+  if(qIdx>=qBank.length){ showScore(); return; }
+  answered=false;
+  const q=qBank[qIdx];
+  document.getElementById('quizProg').style.width=((qIdx/questions.length)*100)+'%';
+  document.getElementById('quizQNum').textContent=`คำถามที่ ${qIdx+1} / ${questions.length}`;
+  document.getElementById('quizQ').textContent=q.q;
+  document.getElementById('quizOpts').innerHTML=q.opts.map((o,i)=>
+    `<button class="quiz-opt" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+  document.getElementById('quizFB').textContent='';
+  document.getElementById('quizFB').className='quiz-feedback';
+  document.getElementById('quizNextBtn').style.display='none';
+}
+function answer(i){
+  if(answered) return;
+  answered=true;
+  const qBank = currentLang === 'en' ? questionsEN : questions;
+  const q=qBank[qIdx];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  if(i===q.ans){ opts[i].classList.add('correct'); score++;
+    document.getElementById('quizFB').className='quiz-feedback ok';
+    document.getElementById('quizFB').textContent='✅ ถูกต้อง! '+q.exp;
+  } else {
+    opts[i].classList.add('wrong'); opts[q.ans].classList.add('correct');
+    document.getElementById('quizFB').className='quiz-feedback no';
+    document.getElementById('quizFB').textContent='❌ ไม่ถูกต้อง '+q.exp;
+  }
+  document.getElementById('quizNextBtn').style.display='block';
+}
+function nextQuestion(){ qIdx++; showQuestion(); }
+function showScore(){
+  document.getElementById('quizProg').style.width='100%';
+  document.getElementById('quizQNum').style.display='none';
+  document.getElementById('quizQ').style.display='none';
+  document.getElementById('quizOpts').style.display='none';
+  document.getElementById('quizFB').style.display='none';
+  document.getElementById('quizNextBtn').style.display='none';
+  const qBank = currentLang === 'en' ? questionsEN : questions;
+  const pct=Math.round(score/qBank.length*100);
+  let grade='', color='#e94560';
+  if(currentLang==='en'){
+    if(pct>=90){grade='Excellent! 🏆';color='#f5a623';}
+    else if(pct>=70){grade='Great job! 🌟';color='#06d6a0';}
+    else if(pct>=50){grade='Good effort! 👍';color='#00b4d8';}
+    else{grade='Keep trying! 💪';color='#e94560';}
+  } else {
+    if(pct>=90){grade='ยอดเยี่ยมมาก! 🏆';color='#f5a623';}
+    else if(pct>=70){grade='ดีมาก! 🌟';color='#06d6a0';}
+    else if(pct>=50){grade='ผ่านได้ 👍';color='#00b4d8';}
+    else{grade='ลองใหม่อีกครั้งนะ 💪';color='#e94560';}
+  }
+  const s=document.getElementById('quizScore');
+  s.style.display='block';
+  s.innerHTML=`<div class="big" style="color:${color};">${score}/${qBank.length}</div>
+    <div style="font-size:1.5rem;color:${color};">${pct}%</div>
+    <div class="msg">${grade}</div>
+    <button class="quiz-restart" onclick="initQuiz()" data-i18n="quiz-restart">🔄 ทำใหม่อีกครั้ง</button>`;
+}
+
+// ===== INTERFERENCE CANVAS =====
+function drawInterference() {
+  const c = document.getElementById('interfCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  const phase = parseFloat(document.getElementById('phaseSlider').value) * Math.PI / 180;
+  document.getElementById('phaseVal').textContent = document.getElementById('phaseSlider').value;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#0d0d2b'; ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(0,H*0.25);ctx.lineTo(W,H*0.25);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,H*0.55);ctx.lineTo(W,H*0.55);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,H*0.85);ctx.lineTo(W,H*0.85);ctx.stroke();
+  const amp=28, freq=4;
+  // wave 1
+  ctx.strokeStyle='#00b4d8'; ctx.lineWidth=2; ctx.shadowBlur=6; ctx.shadowColor='#00b4d8';
+  ctx.beginPath();
+  for(let x=0;x<=W;x++){const y=H*0.25+amp*Math.sin((x/W)*freq*Math.PI*2);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();
+  // wave 2
+  ctx.strokeStyle='#e94560'; ctx.shadowColor='#e94560';
+  ctx.beginPath();
+  for(let x=0;x<=W;x++){const y=H*0.55+amp*Math.sin((x/W)*freq*Math.PI*2+phase);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();
+  // resultant
+  ctx.strokeStyle='#f5a623'; ctx.lineWidth=3; ctx.shadowColor='#f5a623';
+  ctx.beginPath();
+  for(let x=0;x<=W;x++){
+    const y1=amp*Math.sin((x/W)*freq*Math.PI*2);
+    const y2=amp*Math.sin((x/W)*freq*Math.PI*2+phase);
+    const y=H*0.85+(y1+y2);
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke(); ctx.shadowBlur=0;
+  // labels
+  ctx.font='11px Sarabun'; ctx.fillStyle='#00b4d8'; ctx.fillText('คลื่น 1',4,H*0.25-8);
+  ctx.fillStyle='#e94560'; ctx.fillText('คลื่น 2',4,H*0.55-8);
+  ctx.fillStyle='#f5a623'; ctx.fillText('คลื่นรวม',4,H*0.85-8);
+  // result text
+  const phaseDeg = Math.round(phase * 180 / Math.PI);
+  const resultAmp = Math.abs(2 * amp * Math.cos(phase/2));
+  const pct = Math.round(resultAmp / (2*amp) * 100);
+  let msg='', color='#06d6a0';
+  if(phaseDeg<=30||phaseDeg>=330){msg='การแทรกสอดแบบเสริม (สว่างสุด) ✅';color='#06d6a0';}
+  else if(phaseDeg>=150&&phaseDeg<=210){msg='การแทรกสอดแบบหักล้าง (มืดสุด) ❌';color='#e94560';}
+  else{msg=`การแทรกสอดบางส่วน (ความสว่าง ${pct}%)`;color='#f5a623';}
+  document.getElementById('interfResult').style.background=color==='#06d6a0'?'rgba(6,214,160,0.15)':color==='#e94560'?'rgba(233,69,96,0.15)':'rgba(245,166,35,0.15)';
+  document.getElementById('interfResult').style.color=color;
+  document.getElementById('interfResult').textContent=`เฟสต่างกัน ${phaseDeg}° → ${msg}`;
+}
+
+// ===== DIFFRACTION CANVAS =====
+function drawDiffraction() {
+  const c = document.getElementById('diffrCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  const slit = parseFloat(document.getElementById('slitSlider').value);
+  document.getElementById('slitVal').textContent = slit;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#0d0d2b'; ctx.fillRect(0,0,W,H);
+  const midX = W*0.38, slitH = slit*10, wallColor='rgba(100,100,180,0.8)';
+  // barrier wall
+  ctx.fillStyle=wallColor;
+  ctx.fillRect(midX-4, 0, 8, H/2-slitH/2);
+  ctx.fillRect(midX-4, H/2+slitH/2, 8, H-(H/2+slitH/2));
+  // incoming waves (left side)
+  for(let i=0;i<5;i++){
+    const x=midX-30-i*22;
+    ctx.strokeStyle=`rgba(0,180,216,${0.6-i*0.1})`; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  ctx.font='11px Sarabun'; ctx.fillStyle='rgba(0,180,216,0.7)'; ctx.textAlign='center';
+  ctx.fillText('คลื่นตกกระทบ',midX-60,16);
+  // diffraction pattern (right side) - simplified Fraunhofer
+  const spread = Math.max(0.3, 1.5/slit); // more spread when slit is small
+  const numRays = 24;
+  for(let i=0;i<numRays;i++){
+    const angle = (i/(numRays-1)-0.5)*Math.PI*spread*1.6;
+    const intensity = Math.pow(Math.cos(angle/(spread*0.9)),2);
+    if(intensity<0.04) continue;
+    const ex = W-20, ey = H/2 + (W-midX)*Math.tan(angle);
+    if(ey<0||ey>H) continue;
+    ctx.strokeStyle=`rgba(255,230,80,${intensity*0.8})`; ctx.lineWidth=intensity*2.5;
+    ctx.shadowBlur=intensity*8; ctx.shadowColor='#ffe040';
+    ctx.beginPath(); ctx.moveTo(midX+4,H/2); ctx.lineTo(ex,ey); ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+  // intensity pattern on screen
+  ctx.strokeStyle='rgba(255,230,80,0.5)'; ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let y=0;y<H;y++){
+    const angle=Math.atan2(y-H/2, W-midX-20);
+    const norm=angle/(spread*0.9);
+    const I=Math.pow(Math.cos(norm),2)*Math.exp(-norm*norm*0.3);
+    const x=W-8-I*30;
+    y===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.font='11px Sarabun'; ctx.fillStyle='rgba(255,230,80,0.8)'; ctx.textAlign='right';
+  ctx.fillText('รูปแบบการเลี้ยวเบน',W-4,16);
+  // slit label
+  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 12px Sarabun';
+  ctx.fillText(`ช่อง`,midX,H/2);
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='10px Sarabun';
+  ctx.fillText(slit<=2?'แคบ → เลี้ยวเบนมาก':slit>=6?'กว้าง → เลี้ยวเบนน้อย':'ปานกลาง',midX,H-8);
+  ctx.textAlign='left';
+}
+
+// ===== SUN JOURNEY ANIMATION =====
+let sunAnimRunning = false, sunAnimId = null;
+let sunProgress = 0;       // 0..1
+let sunElapsed = 0;        // seconds (real)
+let sunLastTime = null;
+const SUN_TOTAL = 499;     // seconds real journey
+
+const milestones = [
+  { p: 0.00, icon: '☀️', text: 'แสงออกจากผิวดวงอาทิตย์ด้วยความเร็ว 300,000 กม./วินาที!' },
+  { p: 0.15, icon: '🔴', text: 'ผ่านวงโคจรดาวพุธ (ระยะ 57.9 ล้าน กม. จากดวงอาทิตย์)' },
+  { p: 0.25, icon: '⚪', text: 'แสงใช้เวลา ~2 นาที ผ่านบริเวณดาวศุกร์' },
+  { p: 0.38, icon: '🌡️', text: 'ครึ่งทางแรก! แสงผ่านมา 75 ล้าน กม. ใช้เวลา 4 นาที' },
+  { p: 0.60, icon: '🌌', text: 'เข้าใกล้โลกมากขึ้น — ผ่านมา 90 ล้าน กม.' },
+  { p: 0.80, icon: '🌤️', text: 'กำลังเข้าสู่ระบบโลก-ดวงจันทร์ เกือบถึงแล้ว!' },
+  { p: 0.93, icon: '🌙', text: 'ผ่านวงโคจรดวงจันทร์ — อีกไม่กี่วินาทีก็ถึงโลก' },
+  { p: 1.00, icon: '🌍', text: '🎉 แสงถึงโลกแล้ว! ใช้เวลา 8 นาที 19 วินาที (499 วินาที)' },
+];
+let lastMilestoneIdx = -1;
+let sunParticles = [];
+let earthGlow = 0;
+
+function toggleStep(el) { el.classList.toggle('open'); }
+
+function initSunCanvas() {
+  const c = document.getElementById('sunJourneyCanvas');
+  if (!c) return;
+  c.width = c.offsetWidth || 860;
+  c.height = 220;
+  drawSunScene(0);
+}
+
+function toggleSunAnim() {
+  sunAnimRunning = !sunAnimRunning;
+  document.getElementById('sunPlayBtn').textContent = sunAnimRunning ? '⏸ หยุด' : '▶ เล่น';
+  if (sunAnimRunning) {
+    sunLastTime = null;
+    sunAnimLoop();
+  }
+}
+
+function resetSunAnim() {
+  sunAnimRunning = false;
+  sunProgress = 0;
+  sunElapsed = 0;
+  sunLastTime = null;
+  lastMilestoneIdx = -1;
+  sunParticles = [];
+  earthGlow = 0;
+  document.getElementById('sunPlayBtn').textContent = '▶ เล่น';
+  document.getElementById('sunTimer').textContent = '0:00.0';
+  document.getElementById('journeyProg').style.width = '0%';
+  document.getElementById('distLabel').textContent = '0 ล้านกม.';
+  document.getElementById('milestoneBox').innerHTML = '<span style="font-size:1.3rem;">🛸</span> กด <strong>▶ เล่น</strong> เพื่อเริ่มการเดินทางของแสงจากดวงอาทิตย์!';
+  if (sunAnimId) { cancelAnimationFrame(sunAnimId); sunAnimId = null; }
+  drawSunScene(0);
+}
+
+function sunAnimLoop(ts) {
+  if (!sunAnimRunning) return;
+  if (!sunLastTime) sunLastTime = ts || performance.now();
+  const dt = Math.min(((ts || performance.now()) - sunLastTime) / 1000, 0.05);
+  sunLastTime = ts || performance.now();
+  const speed = parseFloat(document.getElementById('simSpeed').value);
+  sunElapsed += dt * speed;
+  sunProgress = Math.min(sunElapsed / SUN_TOTAL, 1);
+
+  // update UI
+  const realSec = sunProgress * SUN_TOTAL;
+  const m = Math.floor(realSec / 60);
+  const s = Math.floor(realSec % 60);
+  const ds = Math.floor((realSec % 1) * 10);
+  document.getElementById('sunTimer').textContent = `${m}:${String(s).padStart(2,'0')}.${ds}`;
+  document.getElementById('journeyProg').style.width = (sunProgress * 100).toFixed(1) + '%';
+  const dist = (sunProgress * 149.6).toFixed(1);
+  document.getElementById('distLabel').textContent = `${dist} ล้านกม.`;
+
+  // milestones
+  for (let i = lastMilestoneIdx + 1; i < milestones.length; i++) {
+    if (sunProgress >= milestones[i].p) {
+      lastMilestoneIdx = i;
+      document.getElementById('milestoneBox').innerHTML =
+        `<span style="font-size:1.4rem;">${milestones[i].icon}</span> <span>${milestones[i].text}</span>`;
+    }
+  }
+
+  // emit particles
+  if (Math.random() < 0.4) {
+    sunParticles.push({ life: 1, speed: 0.003 + Math.random() * 0.004,
+      offset: (Math.random() - 0.5) * 18, hue: 40 + Math.random() * 40 });
+  }
+  sunParticles = sunParticles.filter(p => p.life > 0);
+  sunParticles.forEach(p => p.life -= 0.012);
+  earthGlow = sunProgress >= 1 ? Math.min(earthGlow + 0.04, 1) : 0;
+
+  drawSunScene(sunProgress);
+
+  if (sunProgress >= 1) { sunAnimRunning = false; document.getElementById('sunPlayBtn').textContent = '▶ เล่น'; return; }
+  sunAnimId = requestAnimationFrame(sunAnimLoop);
+}
+
+function drawSunScene(prog) {
+  const c = document.getElementById('sunJourneyCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // --- SPACE BACKGROUND ---
+  const bg = ctx.createLinearGradient(0, 0, W, 0);
+  bg.addColorStop(0, '#1a0800'); bg.addColorStop(0.15, '#050520');
+  bg.addColorStop(0.85, '#050520'); bg.addColorStop(1, '#001030');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // stars
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  const starSeeds = [[0.12,0.15],[0.22,0.72],[0.35,0.22],[0.48,0.65],[0.55,0.10],
+    [0.63,0.80],[0.70,0.35],[0.75,0.58],[0.80,0.18],[0.88,0.75],[0.42,0.45],[0.90,0.42]];
+  starSeeds.forEach(([sx,sy],i) => {
+    const flicker = 0.4 + 0.6 * Math.abs(Math.sin(Date.now()*0.001*(i+1)*0.3));
+    ctx.globalAlpha = flicker * 0.7;
+    ctx.beginPath(); ctx.arc(sx*W, sy*H, 1.2, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  const PAD = 42;
+  const sunX = PAD + 28, sunR = 34;
+  const earthX = W - PAD - 20, earthR = 18;
+  const pathY = H / 2;
+
+  // --- ORBIT LABELS ---
+  // Mercury ~21.5% of 1AU from sun = about 0.387AU
+  const mercX = sunX + (earthX - sunX) * 0.30;
+  const venusX = sunX + (earthX - sunX) * 0.52;
+  const moonX = earthX - 38;
+
+  // dotted orbit lines
+  ctx.setLineDash([3,5]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+  [mercX, venusX].forEach(ox => {
+    ctx.beginPath(); ctx.moveTo(ox, 8); ctx.lineTo(ox, H-8); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // labels
+  ctx.font = '10px Sarabun'; ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.textAlign = 'center';
+  ctx.fillText('☿ พุธ', mercX, 18);
+  ctx.fillText('♀ ศุกร์', venusX, 18);
+  ctx.fillText('🌙', moonX, pathY - 22);
+
+  // --- LIGHT BEAM PATH ---
+  // glow under beam
+  const beamGrad = ctx.createLinearGradient(sunX, 0, earthX, 0);
+  beamGrad.addColorStop(0, 'rgba(255,200,50,0.25)');
+  beamGrad.addColorStop(prog, 'rgba(255,255,150,0.18)');
+  beamGrad.addColorStop(Math.min(prog+0.01,1), 'rgba(0,0,0,0)');
+  beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = beamGrad;
+  ctx.fillRect(sunX, pathY - 14, earthX - sunX, 28);
+
+  // main beam line (animated to prog)
+  const beamEnd = sunX + (earthX - sunX) * prog;
+  const lineGrad = ctx.createLinearGradient(sunX, 0, beamEnd, 0);
+  lineGrad.addColorStop(0, '#ffe066');
+  lineGrad.addColorStop(0.5, '#ffffff');
+  lineGrad.addColorStop(1, '#fff8cc');
+  ctx.strokeStyle = lineGrad; ctx.lineWidth = 3;
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ffee88';
+  ctx.beginPath(); ctx.moveTo(sunX, pathY); ctx.lineTo(beamEnd, pathY); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // --- PARTICLE PHOTONS ---
+  sunParticles.forEach(p => {
+    const px = sunX + (beamEnd - sunX) * (1 - p.life * 0.8);
+    const py = pathY + p.offset * (1 - prog);
+    ctx.globalAlpha = p.life * 0.85;
+    ctx.fillStyle = `hsl(${p.hue},100%,85%)`;
+    ctx.shadowBlur = 8; ctx.shadowColor = `hsl(${p.hue},100%,70%)`;
+    ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+  ctx.globalAlpha = 1;
+
+  // leading photon dot
+  if (prog > 0 && prog < 1) {
+    ctx.fillStyle = '#ffffff'; ctx.shadowBlur = 18; ctx.shadowColor = '#ffffaa';
+    ctx.beginPath(); ctx.arc(beamEnd, pathY, 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // --- DISTANCE TICK ---
+  if (prog > 0.05) {
+    const distKm = (prog * 149.6).toFixed(1);
+    ctx.font = 'bold 11px Sarabun'; ctx.fillStyle = '#ffee88';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${distKm} ล้าน กม.`, beamEnd, pathY - 20);
+  }
+
+  // --- SUN ---
+  // corona glow
+  for (let r = sunR + 24; r >= sunR + 4; r -= 4) {
+    const alpha = 0.04 + (sunR + 24 - r) * 0.008;
+    ctx.beginPath(); ctx.arc(sunX, pathY, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,160,20,${alpha})`; ctx.fill();
+  }
+  // sun surface
+  const sunGrad = ctx.createRadialGradient(sunX - 8, pathY - 8, 4, sunX, pathY, sunR);
+  sunGrad.addColorStop(0, '#fff7a0'); sunGrad.addColorStop(0.4, '#ffcc00');
+  sunGrad.addColorStop(0.85, '#ff6600'); sunGrad.addColorStop(1, '#cc2200');
+  ctx.beginPath(); ctx.arc(sunX, pathY, sunR, 0, Math.PI * 2);
+  ctx.fillStyle = sunGrad; ctx.fill();
+  // sun flares
+  const t = Date.now() * 0.001;
+  [[0.3, 14], [1.1, 10], [2.0, 12], [3.3, 9], [4.5, 13], [5.5, 11]].forEach(([a, len]) => {
+    const flicker = 0.7 + 0.3 * Math.sin(t * 2 + a * 3);
+    ctx.strokeStyle = `rgba(255,200,60,${0.5 * flicker})`; ctx.lineWidth = 2;
+    ctx.shadowBlur = 6; ctx.shadowColor = '#ffcc00';
+    ctx.beginPath();
+    ctx.moveTo(sunX + Math.cos(a + t * 0.2) * (sunR + 2), pathY + Math.sin(a + t * 0.2) * (sunR + 2));
+    ctx.lineTo(sunX + Math.cos(a + t * 0.2) * (sunR + len * flicker), pathY + Math.sin(a + t * 0.2) * (sunR + len * flicker));
+    ctx.stroke(); ctx.shadowBlur = 0;
+  });
+  ctx.font = 'bold 11px Sarabun'; ctx.fillStyle = '#ffe'; ctx.textAlign = 'center';
+  ctx.fillText('☀️', sunX, pathY + sunR + 16);
+
+  // --- EARTH ---
+  // earth glow on arrival
+  if (earthGlow > 0) {
+    ctx.beginPath(); ctx.arc(earthX, pathY, earthR + 20 * earthGlow, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(100,200,255,${0.15 * earthGlow})`; ctx.fill();
+  }
+  // atmosphere
+  const atmoGrad = ctx.createRadialGradient(earthX, pathY, earthR, earthX, pathY, earthR + 8);
+  atmoGrad.addColorStop(0, 'rgba(100,180,255,0.25)');
+  atmoGrad.addColorStop(1, 'rgba(100,180,255,0)');
+  ctx.beginPath(); ctx.arc(earthX, pathY, earthR + 8, 0, Math.PI * 2);
+  ctx.fillStyle = atmoGrad; ctx.fill();
+  // earth body
+  const earthGrad = ctx.createRadialGradient(earthX - 5, pathY - 5, 3, earthX, pathY, earthR);
+  earthGrad.addColorStop(0, '#5bf'); earthGrad.addColorStop(0.4, '#1a7fcc');
+  earthGrad.addColorStop(0.7, '#0d5c99'); earthGrad.addColorStop(1, '#073d66');
+  ctx.beginPath(); ctx.arc(earthX, pathY, earthR, 0, Math.PI * 2);
+  ctx.fillStyle = earthGrad; ctx.fill();
+  // continents (blobs)
+  ctx.fillStyle = 'rgba(34,160,60,0.8)';
+  [[earthX-4, pathY-5, 6, 5],[earthX+5, pathY+2, 5, 4],[earthX-7, pathY+4, 4, 3]].forEach(([cx,cy,rx,ry]) => {
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0.5, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.font = 'bold 11px Sarabun'; ctx.fillStyle = '#adf'; ctx.textAlign = 'center';
+  ctx.fillText('🌍', earthX, pathY + earthR + 16);
+
+  // --- ARRIVAL FLASH ---
+  if (prog >= 1) {
+    ctx.font = 'bold 14px Sarabun'; ctx.fillStyle = '#06d6a0';
+    ctx.textAlign = 'center';
+    ctx.shadowBlur = 12; ctx.shadowColor = '#06d6a0';
+    ctx.fillText('✅ แสงถึงโลกแล้ว!', earthX, pathY - earthR - 20);
+    ctx.shadowBlur = 0;
+  }
+
+  // time label top-right
+  ctx.font = 'bold 12px Sarabun'; ctx.textAlign = 'right';
+  const realSec2 = prog * SUN_TOTAL;
+  const mm = Math.floor(realSec2 / 60), ss2 = Math.floor(realSec2 % 60);
+  ctx.fillStyle = 'rgba(255,238,136,0.9)';
+  ctx.fillText(`⏱ ${mm}:${String(ss2).padStart(2,'0')} นาที`, W - 10, 22);
+
+  ctx.textAlign = 'left';
+}
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  setTimeout(()=>{ initWaveCanvas(); drawWave(); },200);
+  buildColorTable();
+});
+window.addEventListener('resize',()=>{ initWaveCanvas(); initSunCanvas(); });
+</script>
+</body>
+</html>
